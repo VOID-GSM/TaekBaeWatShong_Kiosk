@@ -12,8 +12,8 @@ type ScanScreenProps = {
   steps: string[];
   isPending: boolean;
   onScan: (qrToken: string) => void;
-  /** 목업 모드에서만 보이는 테스트 버튼 */
-  mockScans?: { label: string; qrToken: string }[];
+  /** 목업 모드에서만 보이는 테스트 버튼. qrToken 이 함수면 누를 때마다 새 값을 만든다. */
+  mockScans?: { label: string; qrToken: string | (() => string) }[];
 };
 
 /**
@@ -44,11 +44,11 @@ export function ScanScreen({ title, steps, isPending, onScan, mockScans = [] }: 
             <div className="flex flex-wrap gap-3">
               {mockScans.map(({ label, qrToken }) => (
                 <Button
-                  key={qrToken}
+                  key={label}
                   variant="neutral"
                   size="md"
                   disabled={isPending}
-                  onClick={() => onScan(qrToken)}
+                  onClick={() => onScan(typeof qrToken === 'function' ? qrToken() : qrToken)}
                 >
                   {label}
                 </Button>

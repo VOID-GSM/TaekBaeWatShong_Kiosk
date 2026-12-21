@@ -17,8 +17,8 @@ export default function DriverScanPage() {
 
   const scan = useMutation({
     mutationFn: scanDriverQr,
-    onSuccess: (response) => {
-      startDriverSession(response);
+    onSuccess: (driver) => {
+      startDriverSession(driver);
       router.push('/driver/register');
     },
   });
