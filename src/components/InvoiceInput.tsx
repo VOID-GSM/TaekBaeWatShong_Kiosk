@@ -14,19 +14,19 @@ type InvoiceInputProps = {
   mockInvoices?: string[];
 };
 
-/** 운송장 번호 입력. 키보드가 없는 키오스크라서 숫자 키패드로 입력한다. */
+/** 운송장 번호 입력. 키보드가 없는 키오스크라서 숫자 키패드로 입력한다. 입력칸은 앱 TextField 모양이다. */
 export function InvoiceInput({ value, onChange, mockInvoices = [] }: InvoiceInputProps) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-5">
+    <div className="wide:flex-1 wide:min-h-0 flex flex-col gap-3">
       <output
         aria-live="polite"
-        className={`flex h-28 shrink-0 items-center rounded-3xl border-4 px-8 tabular-nums ${
+        className={`flex h-20 shrink-0 items-center rounded-md border bg-white px-5 tabular-nums ${
           value
-            ? 'border-ink text-5xl font-bold tracking-wide'
-            : 'border-line text-ink-tertiary text-3xl'
+            ? 'border-brand-strong text-number border-2 font-bold'
+            : 'border-line text-body-lg text-ink-tertiary'
         }`}
       >
-        {value ? groupDigits(value) : '숫자를 눌러 입력해 주세요'}
+        {value ? groupDigits(value) : '숫자를 눌러 운송장 번호를 입력해 주세요'}
       </output>
       <Keypad
         onDigit={(digit) => value.length < MAX_INVOICE_LENGTH && onChange(value + digit)}
@@ -34,14 +34,14 @@ export function InvoiceInput({ value, onChange, mockInvoices = [] }: InvoiceInpu
         onClear={() => onChange('')}
       />
       {env.useMock && mockInvoices.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-ink-tertiary text-lg font-bold">목업 운송장:</span>
+        <div className="wide:flex-nowrap wide:overflow-x-auto flex shrink-0 flex-wrap items-center gap-1.5">
+          <span className="text-caption text-ink-tertiary shrink-0 font-semibold">목업 운송장</span>
           {mockInvoices.map((invoice) => (
             <button
               key={invoice}
               type="button"
               onClick={() => onChange(invoice)}
-              className="bg-subtle text-ink-secondary rounded-xl px-3 py-2 text-lg tabular-nums"
+              className="bg-subtle text-caption text-ink-secondary border-line shrink-0 rounded-full border px-3 py-1 tabular-nums"
             >
               {invoice}
             </button>

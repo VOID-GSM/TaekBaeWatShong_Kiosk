@@ -8,6 +8,7 @@ import { env } from '@/lib/env';
 import { endKioskSession } from '@/lib/session';
 
 import { Button } from './Button';
+import { Mascot } from './Mascot';
 import { Modal } from './Modal';
 
 /** 남은 시간이 이 값(초) 이하가 되면 경고를 띄운다. */
@@ -41,12 +42,16 @@ export function KioskSessionWatcher() {
 
   return (
     <Modal labelledBy="idle-warning-title">
-      <span className="text-brand-text text-8xl font-black tabular-nums">{remaining}</span>
-      <h2 id="idle-warning-title" className="font-display text-6xl">
-        아직 사용 중이신가요?
-      </h2>
-      <p className="text-ink-secondary text-3xl">입력이 없으면 처음 화면으로 돌아갑니다.</p>
-      <div className="grid w-full grid-cols-2 gap-6">
+      <Mascot pose="sleep" className="w-36" />
+      <div className="flex flex-col gap-2">
+        <h2 id="idle-warning-title" className="text-title font-bold">
+          아직 사용 중이신가요?
+        </h2>
+        <p className="text-body-lg text-ink-secondary">
+          <b className="text-brand-text tabular-nums">{remaining}초</b> 뒤에 처음 화면으로 돌아가요
+        </p>
+      </div>
+      <div className="grid w-full grid-cols-2 gap-3 pt-2">
         <Button variant="neutral" onClick={goHome}>
           처음으로
         </Button>

@@ -3,6 +3,8 @@
 import { env } from '@/lib/env';
 
 import { Button } from './Button';
+import { Card } from './Card';
+import { Mascot } from './Mascot';
 import { Spinner } from './Spinner';
 
 type ScanScreenProps = {
@@ -22,31 +24,36 @@ type ScanScreenProps = {
  */
 export function ScanScreen({ title, steps, isPending, onScan, mockScans = [] }: ScanScreenProps) {
   return (
-    <main className="grid flex-1 grid-cols-[1fr_1.1fr] items-center gap-16 px-16 py-12 portrait:grid-cols-1 portrait:grid-rows-[auto_1fr] portrait:gap-12">
-      <section className="flex flex-col gap-10">
-        <h2 className="font-display text-7xl leading-tight break-keep">{title}</h2>
-        <ol className="flex flex-col gap-6">
-          {steps.map((step, index) => (
-            <li key={step} className="flex items-center gap-5 text-3xl font-medium">
-              <span className="bg-brand-soft text-brand-text font-display flex size-14 shrink-0 items-center justify-center rounded-full text-3xl">
-                {index + 1}
-              </span>
-              {step}
-            </li>
-          ))}
-        </ol>
+    <main className="wide:grid wide:grid-cols-[1fr_1fr] wide:items-center wide:gap-14 wide:px-14 wide:py-8 flex flex-1 flex-col gap-6 px-5 pt-2 pb-8">
+      <section className="flex flex-col gap-5">
+        <div className="flex items-end gap-4">
+          <Mascot pose="sit" className="wide:w-36 w-24 shrink-0" />
+          <h2 className="text-display pb-2 font-bold">{title}</h2>
+        </div>
+        <Card className="flex flex-col gap-4">
+          <ol className="flex flex-col gap-4">
+            {steps.map((step, index) => (
+              <li key={step} className="text-body-lg flex items-center gap-4">
+                <span className="bg-brand-soft text-brand-text text-body flex size-10 shrink-0 items-center justify-center rounded-full font-bold">
+                  {index + 1}
+                </span>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </Card>
 
         {env.useMock && mockScans.length > 0 && (
-          <div className="border-line-strong flex flex-col gap-4 rounded-3xl border-2 border-dashed p-6">
-            <p className="text-ink-tertiary text-xl font-bold">
+          <div className="border-line-strong flex flex-col gap-3 rounded-xl border-2 border-dashed p-4">
+            <p className="text-caption text-ink-tertiary font-semibold">
               목업 모드: 카메라 대신 아래 버튼으로 인식해요
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2">
               {mockScans.map(({ label, qrToken }) => (
                 <Button
                   key={label}
-                  variant="neutral"
-                  size="md"
+                  variant="outline"
+                  size="m"
                   disabled={isPending}
                   onClick={() => onScan(typeof qrToken === 'function' ? qrToken() : qrToken)}
                 >
@@ -58,32 +65,32 @@ export function ScanScreen({ title, steps, isPending, onScan, mockScans = [] }: 
         )}
       </section>
 
-      {/* 카메라 뷰파인더 자리 */}
-      <section className="bg-ink relative aspect-square w-full max-w-[42rem] justify-self-center overflow-hidden rounded-[2.5rem]">
-        <div className="absolute inset-[14%]">
+      {/* 카메라 뷰파인더 자리 (앱 회수 화면의 바코드 카메라와 같은 모양) */}
+      <section className="bg-scanner wide:max-w-none relative aspect-square w-full max-w-120 self-center overflow-hidden rounded-2xl">
+        <div className="absolute inset-[16%]">
           {(
             [
-              'top-0 left-0 border-t-8 border-l-8',
-              'top-0 right-0 border-t-8 border-r-8',
-              'bottom-0 left-0 border-b-8 border-l-8',
-              'bottom-0 right-0 border-r-8 border-b-8',
+              'top-0 left-0 border-t-4 border-l-4 rounded-tl-lg',
+              'top-0 right-0 border-t-4 border-r-4 rounded-tr-lg',
+              'bottom-0 left-0 border-b-4 border-l-4 rounded-bl-lg',
+              'bottom-0 right-0 border-r-4 border-b-4 rounded-br-lg',
             ] as const
           ).map((corner) => (
-            <span key={corner} className={`absolute size-20 rounded-md border-white ${corner}`} />
+            <span key={corner} className={`absolute size-[22%] border-white ${corner}`} />
           ))}
+          {!isPending && (
+            <span className="bg-brand motion-safe:animate-scan-line absolute inset-x-[6%] top-1/2 h-1 rounded-full shadow-[0_0_18px_3px_rgb(251_187_124/0.6)]" />
+          )}
         </div>
         {isPending ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-black/60">
-            <Spinner className="size-20" />
-            <p className="text-3xl font-bold text-white">확인하고 있어요</p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 bg-black/60">
+            <Spinner className="size-14" />
+            <p className="text-heading font-bold text-white">확인하고 있어요</p>
           </div>
         ) : (
-          <>
-            <span className="bg-brand motion-safe:animate-scan-line absolute inset-x-[16%] h-1.5 rounded-full shadow-[0_0_24px_4px_rgb(251_187_124/0.6)] motion-reduce:top-1/2" />
-            <p className="text-line-strong absolute inset-x-0 bottom-[5%] text-center text-2xl">
-              QR 코드를 네모 안에 맞춰 주세요
-            </p>
-          </>
+          <p className="text-body text-line-strong absolute inset-x-0 bottom-[5%] text-center">
+            QR 코드를 네모 안에 맞춰 주세요
+          </p>
         )}
       </section>
     </main>

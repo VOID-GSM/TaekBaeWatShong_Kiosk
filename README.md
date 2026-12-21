@@ -12,7 +12,7 @@
 | ------------- | ------------------------------------------------------------- |
 | 프레임워크    | Next.js (App Router)                                          |
 | 언어          | TypeScript                                                    |
-| 스타일        | Tailwind CSS v4                                               |
+| 스타일        | Tailwind CSS v4 (APP 디자인 토큰을 옮김, Pretendard 폰트)     |
 | 패키지 매니저 | pnpm                                                          |
 | QR 인식       | @zxing/browser (웹캠). USB 스캐너를 쓰면 키보드 입력으로 받음 |
 | 서버 통신     | TanStack Query + fetch (Next.js Route Handler 프록시)         |
@@ -110,6 +110,7 @@
 - [x] 택배 등록 화면 (운송장 키패드 입력 + 선반 지도에서 구역 선택)
 - [x] 택배 회수 화면
 - [x] 성공 / 실패 결과 모달
+- [x] APP 디자인 적용 (색·폰트·버튼·카드·마스코트·보관 구역 약도) + 반응형
 
 ### 4단계. QR 인식
 
@@ -142,7 +143,9 @@ src/
 │   ├── page.tsx                      # 메인
 │   ├── driver/scan, driver/register  # 기사님 QR 인식, 택배 등록
 │   ├── student/scan, student/claim   # 수령 QR 인식, 택배 회수
-│   └── api/kiosk/                    # 서버 프록시 (driver-scan, parcel-scan)
+│   ├── api/kiosk/                    # 서버 프록시 (driver-scan, parcel-scan)
+│   ├── fonts/                        # Pretendard (APP과 같은 폰트, SIL OFL)
+│   └── globals.css                   # 디자인 토큰 (색, 글자 크기, 둥글기, 그림자)
 ├── server/                           # Next.js 서버 전용: 키오스크 로그인·토큰, 프록시
 ├── api/                              # 브라우저 쪽 API 호출, 목업
 ├── components/                       # 공통 UI (선반 지도, 키패드, QR 화면, 모달 등)
@@ -151,6 +154,25 @@ src/
 ├── types/                            # 서버 API 타입 (Swagger 기준)
 └── lib/                              # 환경 변수, 포맷, 에러 문구 등
 ```
+
+## 디자인
+
+APP(`apps/client/src/shared/ui/theme`)의 디자인을 그대로 가져왔습니다.
+
+- **색**: 흰 배경, 글자 `#18181b`, 브랜드 귤색 `#fbbb7c` / `#f2a35a`. 메인 화면 배경은 APP 로그인 화면의 귤색 글로우
+- **폰트**: Pretendard 400 / 600 / 700
+- **컴포넌트**: 버튼(dark·brand·neutral·outline·dangerSoft), 카드, 뒤로 가기 + 가운데 제목 헤더, 보관 구역 약도(왼쪽 선반 A·B·C / 오른쪽 선반 D·E·F)
+- **이미지**: `public/mascot/`의 마스코트(box·cheer·sit·sleep), `public/logo-mark.svg` 로고는 APP 에셋을 복사한 것
+
+### 반응형
+
+| 화면                                       | 배치                                                  |
+| ------------------------------------------ | ----------------------------------------------------- |
+| 가로 (너비 900px 이상, 가로:세로 5:4 이상) | 두 칸 배치, 스크롤 없이 한 화면에 모두 보임 (`wide:`) |
+| 가로인데 세로가 낮음 (860px 이하, 노트북)  | 위와 같고 버튼·구역 글자를 조금 줄임 (`short:`)       |
+| 세로 키오스크·태블릿·휴대폰                | 한 줄로 쌓고 세로로 스크롤                            |
+
+간격과 글자 크기는 `clamp()`로 화면 크기에 따라 부드럽게 바뀝니다 (`globals.css`).
 
 ## 실행 방법
 

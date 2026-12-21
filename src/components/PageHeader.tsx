@@ -1,6 +1,8 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { ButtonLink } from './Button';
+import { Icon } from './Icon';
 
 type PageHeaderProps = {
   title: string;
@@ -12,23 +14,30 @@ type PageHeaderProps = {
   subtitle?: ReactNode;
 };
 
-/** 화면 상단. 오른쪽 버튼은 메인으로 가고, 세션은 KioskSessionWatcher 가 끝낸다. */
+/**
+ * 뒤로 가기 + 가운데 제목 헤더 (앱 ScreenHeader). 오른쪽 버튼은 메인으로 가고,
+ * 세션은 KioskSessionWatcher 가 끝낸다. 스크롤하면 내용이 비치는 반투명 면이다.
+ */
 export function PageHeader({ title, backHref, homeLabel = '처음으로', subtitle }: PageHeaderProps) {
   return (
-    <header className="border-line grid h-28 shrink-0 grid-cols-[13rem_1fr_13rem] items-center border-b px-10">
+    <header className="sticky top-0 z-30 grid min-h-16 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 bg-white/78 px-4 py-2 backdrop-blur-md">
       <div>
         {backHref && (
-          <ButtonLink href={backHref} variant="neutral" size="md">
-            ← 뒤로
-          </ButtonLink>
+          <Link
+            href={backHref}
+            aria-label="뒤로 가기"
+            className="pressable text-ink active:bg-neutral-soft flex size-12 items-center justify-center rounded-full"
+          >
+            <Icon name="chevronLeft" className="size-6" />
+          </Link>
         )}
       </div>
-      <div className="flex flex-col items-center gap-1">
-        <h1 className="font-display text-5xl">{title}</h1>
-        {subtitle && <p className="text-ink-secondary text-xl font-medium">{subtitle}</p>}
+      <div className="flex min-w-0 flex-col items-center text-center">
+        <h1 className="text-heading truncate font-bold">{title}</h1>
+        {subtitle && <p className="text-caption text-ink-secondary truncate">{subtitle}</p>}
       </div>
       <div className="flex justify-end">
-        <ButtonLink href="/" variant="neutral" size="md">
+        <ButtonLink href="/" variant="neutral" size="m" className="px-4">
           {homeLabel}
         </ButtonLink>
       </div>

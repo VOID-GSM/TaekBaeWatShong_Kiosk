@@ -8,7 +8,10 @@ import { isApiError } from '@/api/error';
 import { scanParcel } from '@/api/kiosk';
 import { MOCK_INVOICES } from '@/api/mock';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
+import { Icon } from '@/components/Icon';
 import { InvoiceInput, isValidInvoice } from '@/components/InvoiceInput';
+import { Mascot } from '@/components/Mascot';
 import { ResultModal } from '@/components/ResultModal';
 import { type ErrorCopy, toErrorCopy } from '@/lib/errorMessage';
 import { useSessionStore } from '@/stores/session';
@@ -72,27 +75,31 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
       }));
 
   return (
-    <main className="grid min-h-0 flex-1 grid-cols-[1fr_1.1fr] gap-16 px-14 py-10 portrait:grid-cols-1 portrait:grid-rows-[auto_1fr] portrait:gap-10">
-      <section className="flex flex-col justify-center gap-10">
-        <h2 className="font-display text-6xl leading-tight">
-          꺼낸 택배의 운송장 번호를 입력해 주세요
-        </h2>
-        <ol className="flex flex-col gap-6">
-          {STEPS.map((step, index) => (
-            <li key={step} className="flex items-center gap-5 text-3xl font-medium">
-              <span className="bg-brand-soft text-brand-text font-display flex size-14 shrink-0 items-center justify-center rounded-full text-3xl">
-                {index + 1}
-              </span>
-              {step}
-            </li>
-          ))}
-        </ol>
-        <p className="bg-subtle text-ink-secondary rounded-3xl px-8 py-6 text-2xl leading-snug">
-          수령 QR 한 번에 택배 1개를 가져갈 수 있어요. 여러 개라면 하나씩 처리해 주세요.
-        </p>
+    <main className="wide:grid wide:grid-cols-[1fr_1.1fr] wide:grid-rows-[minmax(0,1fr)] wide:items-center wide:gap-10 wide:px-12 wide:pb-8 wide:min-h-0 flex flex-1 flex-col gap-5 px-4 pt-2 pb-6">
+      <section className="wide:min-w-0 flex flex-col gap-5">
+        <div className="flex items-end gap-4">
+          <Mascot pose="sit" className="wide:w-36 w-24 shrink-0" />
+          <h2 className="text-display pb-2 font-bold">꺼낸 택배의 운송장 번호를 입력해 주세요</h2>
+        </div>
+        <Card className="flex flex-col gap-4">
+          <ol className="flex flex-col gap-4">
+            {STEPS.map((step, index) => (
+              <li key={step} className="text-body-lg flex items-center gap-4">
+                <span className="bg-brand-soft text-brand-text text-body flex size-10 shrink-0 items-center justify-center rounded-full font-bold">
+                  {index + 1}
+                </span>
+                {step}
+              </li>
+            ))}
+          </ol>
+          <p className="text-body text-ink-secondary border-line flex items-start gap-2 border-t pt-4">
+            <Icon name="info" className="text-ink-tertiary mt-0.5 size-5" />
+            수령 QR 한 번에 택배 1개를 가져갈 수 있어요. 여러 개라면 하나씩 처리해 주세요.
+          </p>
+        </Card>
       </section>
 
-      <section className="flex min-h-0 flex-col gap-5">
+      <Card className="wide:h-full wide:min-h-0 wide:min-w-0 flex flex-col gap-4">
         <InvoiceInput
           value={invoiceNumber}
           onChange={setInvoiceNumber}
@@ -100,14 +107,13 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
         />
         <Button
           size="xl"
-          variant="dark"
           fullWidth
           disabled={!isValidInvoice(invoiceNumber) || claim.isPending}
           onClick={() => claim.mutate({ invoiceNumber, claimerQrToken })}
         >
           {claim.isPending ? '처리하고 있어요' : '수령 처리'}
         </Button>
-      </section>
+      </Card>
 
       {claimed && (
         <ResultModal

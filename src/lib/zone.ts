@@ -1,15 +1,14 @@
 import type { Zone } from '@/types/api';
 
-/** 선반 배치. A~C 는 1번 선반 상·중·하단, D~F 는 2번 선반 상·중·하단 (서버 Zone enum 설명과 같다). */
+/** 선반 배치. 앱의 보관 구역 약도(widgets/zone-map)와 같이 왼쪽 선반 A·B·C, 오른쪽 선반 D·E·F, 위칸부터. */
 export const SHELVES: { name: string; zones: Zone[] }[] = [
-  { name: '1번 선반', zones: ['A', 'B', 'C'] },
-  { name: '2번 선반', zones: ['D', 'E', 'F'] },
+  { name: '왼쪽 선반', zones: ['A', 'B', 'C'] },
+  { name: '오른쪽 선반', zones: ['D', 'E', 'F'] },
 ];
 
-export const TIERS = ['상단', '중단', '하단'] as const;
+export const TIERS = ['위칸', '가운데칸', '아래칸'] as const;
 
 export function describeZone(zone: Zone) {
-  const shelfIndex = SHELVES.findIndex((shelf) => shelf.zones.includes(zone));
-  const tierIndex = SHELVES[shelfIndex].zones.indexOf(zone);
-  return `${SHELVES[shelfIndex].name} ${TIERS[tierIndex]}`;
+  const shelf = SHELVES.find(({ zones }) => zones.includes(zone))!;
+  return `${shelf.name} ${TIERS[shelf.zones.indexOf(zone)]}`;
 }

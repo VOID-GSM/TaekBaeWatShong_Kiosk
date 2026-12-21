@@ -1,31 +1,36 @@
 import Link from 'next/link';
 import type { ComponentProps } from 'react';
 
-type Variant = 'primary' | 'dark' | 'neutral' | 'danger';
-type Size = 'md' | 'lg' | 'xl';
+/**
+ * 앱(APP shared/ui/button)과 같은 버튼.
+ * dark: 주 버튼 · brand: 브랜드 단색 · neutral: 연한 회색 보조 · outline: 흰 배경 + 테두리 · dangerSoft: 연한 빨강
+ */
+type Variant = 'dark' | 'brand' | 'neutral' | 'outline' | 'dangerSoft';
+/** l: 높이 56 · m: 높이 40 · xl: 키오스크 화면의 큰 실행 버튼 */
+type Size = 'm' | 'l' | 'xl';
 
 const base =
-  'inline-flex items-center justify-center gap-3 rounded-3xl font-bold transition-colors select-none disabled:pointer-events-none disabled:opacity-40';
+  'pressable inline-flex shrink-0 items-center justify-center gap-3 font-semibold select-none disabled:pointer-events-none disabled:opacity-60';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand text-ink active:bg-brand-strong',
-  dark: 'bg-dark text-white active:bg-black',
-  neutral: 'bg-neutral-soft text-ink active:bg-line',
-  danger: 'bg-danger text-white active:brightness-90',
+  dark: 'bg-dark text-white shadow-card',
+  brand: 'bg-brand text-ink',
+  neutral: 'bg-neutral-soft text-ink-secondary',
+  outline: 'border border-line bg-white text-ink',
+  dangerSoft: 'bg-danger-soft text-danger',
 };
 
-/** 키오스크는 손가락으로 누르므로 가장 작은 버튼도 높이 64px 이상으로 둔다. */
 const sizes: Record<Size, string> = {
-  md: 'h-16 px-6 text-2xl',
-  lg: 'h-24 px-10 text-3xl',
-  xl: 'h-32 px-12 text-4xl',
+  m: 'h-11 rounded-md px-6 text-body',
+  l: 'h-14 rounded-lg px-4 text-body-lg',
+  xl: 'h-18 rounded-lg px-6 text-heading',
 };
 
 type StyleProps = { variant?: Variant; size?: Size; fullWidth?: boolean };
 
 export function buttonClassName({
-  variant = 'primary',
-  size = 'lg',
+  variant = 'dark',
+  size = 'l',
   fullWidth,
   className,
 }: StyleProps & { className?: string }) {

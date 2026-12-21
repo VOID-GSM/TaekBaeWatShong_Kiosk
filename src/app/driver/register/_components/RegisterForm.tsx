@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { scanParcel } from '@/api/kiosk';
 import { MOCK_INVOICES } from '@/api/mock';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { InvoiceInput, isValidInvoice } from '@/components/InvoiceInput';
 import { ResultModal } from '@/components/ResultModal';
 import { ShelfMap } from '@/components/ShelfMap';
@@ -55,29 +56,32 @@ export function RegisterForm() {
       }));
 
   return (
-    <main className="grid min-h-0 flex-1 grid-cols-[1fr_1.15fr] gap-12 px-14 py-10 portrait:grid-cols-1 portrait:grid-rows-[auto_1fr]">
-      <section className="flex min-h-0 flex-col gap-5">
-        <h2 className="text-3xl font-bold">운송장 번호</h2>
+    <main className="wide:grid wide:grid-cols-[1fr_1.1fr] wide:grid-rows-[minmax(0,1fr)] wide:gap-6 wide:px-8 wide:pb-8 wide:min-h-0 flex flex-1 flex-col gap-4 px-4 pt-2 pb-6">
+      <Card className="wide:min-h-0 wide:min-w-0 flex flex-col gap-4">
+        <h2 className="text-heading font-bold">운송장 번호</h2>
         <InvoiceInput
           value={invoiceNumber}
           onChange={setInvoiceNumber}
           mockInvoices={[...MOCK_INVOICES.pending, ...MOCK_INVOICES.arrived.slice(0, 1)]}
         />
-      </section>
+      </Card>
 
-      <section className="flex min-h-0 flex-col gap-5">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-3xl font-bold">놓을 칸</h2>
-          <p className="text-ink-secondary text-2xl">
-            {zone ? describeZone(zone) : '택배를 놓을 칸을 눌러 주세요'}
+      <Card className="wide:min-h-0 wide:min-w-0 flex flex-col gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <h2 className="text-heading font-bold">놓을 칸</h2>
+          <p
+            className={`text-body font-semibold ${zone ? 'text-brand-text' : 'text-ink-tertiary'}`}
+          >
+            {zone ? `${zone}구역 · ${describeZone(zone)}` : '택배를 놓을 칸을 눌러 주세요'}
           </p>
         </div>
-        <div className="min-h-0 flex-1">
-          <ShelfMap mode="select" value={zone} onChange={setZone} />
+        <div className="wide:flex-1 wide:min-h-0">
+          <ShelfMap value={zone} onChange={setZone} />
         </div>
 
         <Button
           size="xl"
+          className="short:h-15"
           fullWidth
           disabled={!canSubmit}
           onClick={() => zone && arrive.mutate({ invoiceNumber, zone })}
@@ -85,28 +89,31 @@ export function RegisterForm() {
           {arrive.isPending ? '등록하고 있어요' : '도착 등록'}
         </Button>
 
-        <div className="bg-subtle flex h-24 shrink-0 items-center gap-6 rounded-3xl px-8">
+        <div className="bg-subtle short:min-h-16 short:py-2 flex min-h-20 shrink-0 items-center gap-4 rounded-lg p-3">
           {latest ? (
             <>
-              <span className="font-display bg-brand flex size-16 shrink-0 items-center justify-center rounded-2xl text-4xl">
-                {latest.zone ?? zone}
+              <span className="bg-brand-soft text-brand-text flex size-14 shrink-0 flex-col items-center justify-center rounded-md">
+                <span className="text-heading leading-none font-bold">{latest.zone ?? zone}</span>
+                <span className="text-caption leading-none">구역</span>
               </span>
-              <p className="min-w-0 flex-1 truncate text-2xl">
-                <b>{latest.ownerName || latest.alias}</b> 님 택배를 {latest.zone ?? zone}칸에 놓아
-                주세요
-                <span className="text-ink-tertiary ml-3 tabular-nums">
-                  {maskInvoice(latest.invoiceNumber)}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-body-lg truncate">
+                  <b>{latest.ownerName || latest.alias}</b> 님 택배를 {latest.zone ?? zone}칸에 놓아
+                  주세요
                 </span>
-              </p>
-              <span className="text-ink-secondary shrink-0 text-2xl font-bold">
+                <span className="text-caption text-ink-secondary truncate tabular-nums">
+                  {latest.deliveryCompany} · {maskInvoice(latest.invoiceNumber)}
+                </span>
+              </span>
+              <span className="bg-brand-soft text-brand-text text-body shrink-0 rounded-full px-3 py-1 font-semibold">
                 {registered.length}개 등록
               </span>
             </>
           ) : (
-            <p className="text-ink-tertiary text-2xl">등록한 택배가 여기에 표시돼요</p>
+            <p className="text-body text-ink-tertiary px-2">등록한 택배가 여기에 표시돼요</p>
           )}
         </div>
-      </section>
+      </Card>
 
       {error && (
         <ResultModal
