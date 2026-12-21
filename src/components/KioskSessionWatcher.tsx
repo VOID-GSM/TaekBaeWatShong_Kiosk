@@ -6,6 +6,7 @@ import { useCallback, useEffect } from 'react';
 import { useIdleTimer } from '@/hooks/useIdleTimer';
 import { env } from '@/lib/env';
 import { endKioskSession } from '@/lib/session';
+import { playVoice } from '@/lib/voice';
 
 import { Button } from './Button';
 import { Mascot } from './Mascot';
@@ -31,10 +32,14 @@ export function KioskSessionWatcher() {
   // 세션은 메인에 도착했을 때 위 effect 가 지운다. 여기서 먼저 지우면
   // RequireSession 이 세션이 없다고 보고 QR 화면으로 보내 버린다.
   const goHome = useCallback(() => router.replace('/'), [router]);
+  const goHomeAfterTimeout = useCallback(() => {
+    playVoice('timeout');
+    goHome();
+  }, [goHome]);
 
   const { remaining, reset } = useIdleTimer({
     timeoutSeconds: env.idleTimeoutSeconds,
-    onIdle: goHome,
+    onIdle: goHomeAfterTimeout,
     enabled: !isHome,
   });
 

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 
 import { PageHeader } from '@/components/PageHeader';
 import { ScanScreen } from '@/components/ScanScreen';
+import { useVoiceOnMount } from '@/hooks/useVoiceOnMount';
 import { useSessionStore } from '@/stores/session';
 
 /**
@@ -14,6 +15,7 @@ import { useSessionStore } from '@/stores/session';
 export default function StudentScanPage() {
   const router = useRouter();
   const startStudentSession = useSessionStore((state) => state.startStudentSession);
+  useVoiceOnMount('qr_guide');
 
   return (
     <>
