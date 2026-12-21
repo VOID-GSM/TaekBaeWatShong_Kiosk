@@ -1,16 +1,34 @@
 @import 'tailwindcss';
 
-/* 색은 APP 레포(apps/client/src/shared/ui/theme/colors.ts)의 토큰을 따른다. */
+/*
+ * 디자인 토큰. 택배왔숑 앱(APP 레포 apps/client/src/shared/ui/theme)의 값을 웹으로 옮겼다.
+ *
+ * 반응형: --spacing 이 화면 짧은 변(vmin)에 따라 4px(휴대폰) ~ 7px(1080px 이상 키오스크)로 바뀐다.
+ * 간격·높이·모서리를 모두 이 값의 배수로 쓰므로, 앱의 수치(예: 버튼 높이 56 = h-14)를 그대로 쓰면
+ * 휴대폰에서는 앱과 같은 크기, 큰 키오스크 화면에서는 비례해서 커진다. 글자 크기도 같은 방식이다.
+ */
+
+/* 넓은 가로 화면 (가로 키오스크·태블릿 가로·데스크톱): 두 칸 배치, 한 화면에 고정 */
+@custom-variant wide (@media (min-width: 900px) and (min-aspect-ratio: 5/4));
+/* 가로 화면 중 세로가 낮은 노트북 크기(1366x768 등): 한 화면에 들어가도록 일부 요소를 줄인다 */
+@custom-variant short (@media (min-width: 900px) and (min-aspect-ratio: 5/4) and (max-height: 860px));
+
 @theme {
+  --spacing: clamp(0.25rem, 0.14rem + 0.45vmin, 0.4375rem);
+
+  /* ── 색 (APP theme/colors.ts 의 의미 토큰) ── */
   --color-app: #ffffff;
   --color-subtle: #fafafb;
   --color-neutral-soft: #f3f3f5;
   --color-dark: #222226;
+  --color-scanner: #18181b;
 
   --color-brand: #fbbb7c;
   --color-brand-strong: #f2a35a;
   --color-brand-soft: #fff7ee;
-  --color-brand-text: #c96a1f;
+  --color-brand-softer: #ffeedd;
+  --color-brand-text: #f07a1a;
+  --color-brand-text-strong: #d9630c;
 
   --color-ink: #18181b;
   --color-ink-secondary: #62626b;
@@ -24,21 +42,113 @@
   --color-success: #2c7a43;
   --color-success-soft: #e5f4e3;
 
-  --font-sans: var(--font-noto-sans-kr), system-ui, sans-serif;
+  /* ── 글꼴 ── */
+  --font-sans: var(--font-pretendard), system-ui, -apple-system, sans-serif;
+
+  /*
+   * 글자 크기 (APP theme/typography.ts). 휴대폰 크기 ~ 키오스크 크기 사이에서 화면에 맞춰 바뀐다.
+   * 한글은 기본 자간이 넓어 보여 큰 글자일수록 자간을 조금 좁힌다.
+   */
+  --text-display: clamp(1.625rem, 0.9rem + 3.2vmin, 3.75rem);
+  --text-display--line-height: 1.35;
+  --text-display--letter-spacing: -0.025em;
+  --text-title: clamp(1.375rem, 0.8rem + 2.5vmin, 3rem);
+  --text-title--line-height: 1.36;
+  --text-title--letter-spacing: -0.02em;
+  --text-heading: clamp(1.0625rem, 0.7rem + 1.6vmin, 2.125rem);
+  --text-heading--line-height: 1.42;
+  --text-heading--letter-spacing: -0.018em;
+  --text-body-lg: clamp(1rem, 0.72rem + 1.25vmin, 1.875rem);
+  --text-body-lg--line-height: 1.5;
+  --text-body-lg--letter-spacing: -0.012em;
+  --text-body: clamp(0.875rem, 0.66rem + 0.95vmin, 1.5rem);
+  --text-body--line-height: 1.57;
+  --text-body--letter-spacing: -0.007em;
+  --text-caption: clamp(0.75rem, 0.6rem + 0.7vmin, 1.25rem);
+  --text-caption--line-height: 1.5;
+  /* 큰 숫자 (운송장 번호, 남은 시간) */
+  --text-number: clamp(1.75rem, 0.9rem + 3.6vmin, 4rem);
+  --text-number--line-height: 1.2;
+  --text-number--letter-spacing: -0.02em;
+
+  /* ── 모서리 (APP radius) ── */
+  --radius-sm: calc(var(--spacing) * 2.5);
+  --radius-md: calc(var(--spacing) * 4);
+  --radius-lg: calc(var(--spacing) * 5.5);
+  --radius-xl: calc(var(--spacing) * 6.5);
+  --radius-2xl: calc(var(--spacing) * 8);
+  --radius-logo: calc(var(--spacing) * 10);
+
+  /* ── 그림자 (APP shadow) ── */
+  --shadow-card: 0 0 0 1px rgb(24 24 27 / 0.06), 0 8px 20px -8px rgb(24 24 27 / 0.1);
+  --shadow-brand: 0 2px 6px 0 rgb(242 163 90 / 0.08), 0 10px 24px -6px rgb(242 163 90 / 0.22);
+  --shadow-floating: 0 2px 6px 0 rgb(24 24 27 / 0.04), 0 10px 28px -4px rgb(24 24 27 / 0.1);
+  --shadow-glow: 0 6px 16px -2px rgb(242 163 90 / 0.28);
+
+  /* ── 움직임 ── */
+  --animate-scan-line: scan-line 2s ease-in-out infinite alternate;
+  --animate-float: float 1.6s ease-in-out infinite alternate;
+
+  @keyframes scan-line {
+    from {
+      transform: translateY(0%);
+    }
+    to {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes float {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(var(--spacing) * -2));
+    }
+  }
 }
 
-html,
-body {
-  height: 100%;
+/* 브랜드 그라디언트 (APP gradients.brand) — 단색 브랜드 면에 쓴다. */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(131deg, #fbbb7c 14.2%, #f2a35a 85.1%);
 }
 
-body {
+/* 로그인 화면 배경 (APP gradients.glow) — 위는 귤색, 아래로 갈수록 흰색 */
+@utility bg-glow {
+  background-image: linear-gradient(180deg, #fdd2a2 0%, #ffffff 72%);
+}
+
+/* 앱 Button 의 눌림 효과: 살짝 줄어든다. '동작 줄이기'면 투명도로만 보여 준다. */
+@utility pressable {
+  transition:
+    transform 150ms cubic-bezier(0.2, 0.9, 0.3, 1.4),
+    opacity 150ms,
+    background-color 150ms;
+  &:active {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+      opacity: 0.85;
+    }
+  }
+}
+
+html {
   background: var(--color-app);
+}
+
+body {
   color: var(--color-ink);
+  font-family: var(--font-sans);
+  /* 한글이 단어 중간에서 줄바꿈되지 않게 한다. */
+  word-break: keep-all;
   /* 키오스크: 길게 눌러 선택·확대·당겨서 새로고침이 일어나지 않게 막는다. */
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   overscroll-behavior: none;
 }
@@ -47,4 +157,9 @@ input,
 textarea {
   user-select: text;
   -webkit-user-select: text;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand-strong);
+  outline-offset: 2px;
 }
