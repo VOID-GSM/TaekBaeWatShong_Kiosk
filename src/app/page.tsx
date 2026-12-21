@@ -1,79 +1,51 @@
-import Image from 'next/image';
 import Link from 'next/link';
 
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
 import { Mascot } from '@/components/Mascot';
 
-const actions: {
-  href: string;
-  who: string;
-  title: string;
-  description: string;
-  icon: IconName;
-  iconClass: string;
-}[] = [
-  {
-    href: '/driver/scan',
-    who: '택배 기사님',
-    title: '택배 등록',
-    description: 'QR 카드를 찍고 택배를 맡겨요',
-    icon: 'packagePlus',
-    iconClass: 'bg-brand-gradient shadow-glow text-ink',
-  },
-  {
-    href: '/student/scan',
-    who: '학생',
-    title: '택배 회수',
-    description: '앱의 수령 QR을 찍고 택배를 가져가요',
-    icon: 'scanBarcode',
-    iconClass: 'bg-dark text-white',
-  },
-];
-
+/**
+ * 메인 화면. 키오스크가 하는 일은 택배 회수 하나라서, 화면 전체를 한 장의 밝은 귤색 그라데이션 위에 놓은
+ * 시작 화면으로 만든다. 안내 → 마스코트 → 시작 버튼 순서이고,
+ * 넓은 가로 화면에서는 왼쪽에 안내·버튼, 오른쪽에 마스코트를 둔다.
+ */
 export default function HomePage() {
   return (
-    <main className="bg-glow wide:grid wide:grid-cols-[1fr_1.1fr] wide:items-center wide:gap-16 wide:px-16 wide:py-8 flex flex-1 flex-col gap-10 px-5 pt-10 pb-8">
-      <section className="flex flex-col items-center gap-6 text-center">
-        <Image
-          src="/logo-mark.svg"
-          alt="택배왔숑"
-          width={130}
-          height={130}
-          priority
-          className="rounded-logo size-16 shadow-[0_8px_20px_-3px_rgb(242_163_90/0.28)]"
-        />
+    <main className="wide:grid wide:grid-cols-[1fr_1fr] wide:items-center wide:gap-14 wide:px-16 wide:py-12 flex flex-1 flex-col gap-8 bg-[linear-gradient(170deg,#fffbf7_0%,#fff1e3_50%,#ffdfbf_100%)] px-6 pt-14 pb-8">
+      <section className="wide:gap-12 flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
+          <h1 className="text-[clamp(2rem,0.9rem+4.4vmin,5rem)] leading-[1.2] font-bold tracking-[-0.03em] whitespace-nowrap">
+            택배 찾으러 <span className="text-brand-text">왔숑?</span>
+          </h1>
+          <p className="text-body-lg text-ink-secondary">
+            앱의 수령 QR로 누구인지 확인하고,
+            <br />
+            꺼낸 택배의 바코드를 찍으면 끝나요.
+          </p>
+        </div>
+        <StartButton className="wide:flex hidden" />
+      </section>
+
+      <div className="wide:h-full flex min-h-0 flex-1 items-center justify-center">
         <Mascot
           pose="box"
           priority
-          className="wide:w-[min(22.5rem,42dvh)] motion-safe:animate-float w-55"
+          className="wide:w-[min(90%,62dvh)] motion-safe:animate-float w-[min(80%,44dvh)]"
         />
-        <div className="flex flex-col gap-2">
-          <h1 className="text-display font-bold">택배왔숑 키오스크</h1>
-          <p className="text-body-lg text-ink-secondary">할 일을 골라 주세요</p>
-        </div>
-      </section>
+      </div>
 
-      <nav aria-label="할 일" className="flex flex-col gap-4">
-        {actions.map(({ href, who, title, description, icon, iconClass }) => (
-          <Link
-            key={href}
-            href={href}
-            className="pressable shadow-card wide:min-h-48 wide:p-8 flex min-h-28 items-center gap-5 rounded-2xl bg-white p-5"
-          >
-            <span
-              className={`wide:size-24 flex size-16 shrink-0 items-center justify-center rounded-full ${iconClass}`}
-            >
-              <Icon name={icon} className="wide:size-11 size-8" />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-body text-ink-secondary font-semibold">{who}</span>
-              <span className="text-title font-bold">{title}</span>
-              <span className="text-body text-ink-secondary">{description}</span>
-            </span>
-            <Icon name="chevronRight" className="text-ink-tertiary size-7" />
-          </Link>
-        ))}
-      </nav>
+      <StartButton className="wide:hidden flex" />
     </main>
+  );
+}
+
+function StartButton({ className }: { className: string }) {
+  return (
+    <Link
+      href="/student/scan"
+      className={`pressable shadow-brand h-24 items-center justify-center gap-4 rounded-xl bg-[linear-gradient(135deg,#ffa04a_0%,#f07a1a_100%)] px-8 text-white ${className}`}
+    >
+      <Icon name="scanBarcode" className="size-9" />
+      <span className="text-title font-bold">택배 찾기</span>
+    </Link>
   );
 }

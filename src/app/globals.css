@@ -27,8 +27,8 @@
   --color-brand-strong: #f2a35a;
   --color-brand-soft: #fff7ee;
   --color-brand-softer: #ffeedd;
-  --color-brand-text: #c96a1f;
-  --color-brand-text-strong: #a3541a;
+  --color-brand-text: #f07a1a;
+  --color-brand-text-strong: #d9630c;
 
   --color-ink: #18181b;
   --color-ink-secondary: #62626b;
@@ -86,16 +86,15 @@
   --shadow-glow: 0 6px 16px -2px rgb(242 163 90 / 0.28);
 
   /* ── 움직임 ── */
-  --animate-scan-line: scan-line 1.5s ease-in-out infinite alternate;
+  --animate-scan-line: scan-line 2s ease-in-out infinite alternate;
   --animate-float: float 1.6s ease-in-out infinite alternate;
-  --animate-zone-glow: zone-glow 1.6s ease-in-out infinite;
 
   @keyframes scan-line {
     from {
-      transform: translateY(-140%);
+      transform: translateY(0%);
     }
     to {
-      transform: translateY(140%);
+      transform: translateY(100%);
     }
   }
 
@@ -105,16 +104,6 @@
     }
     to {
       transform: translateY(calc(var(--spacing) * -2));
-    }
-  }
-
-  @keyframes zone-glow {
-    0%,
-    100% {
-      box-shadow: 0 0 0 0 rgb(242 163 90 / 0.5);
-    }
-    50% {
-      box-shadow: 0 0 0 calc(var(--spacing) * 2) rgb(242 163 90 / 0);
     }
   }
 }

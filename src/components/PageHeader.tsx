@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 
 import { ButtonLink } from './Button';
 import { Icon } from './Icon';
@@ -10,15 +9,13 @@ type PageHeaderProps = {
   backHref?: string;
   /** 오른쪽 버튼 문구. 기본은 "처음으로" */
   homeLabel?: string;
-  /** 제목 아래 작은 정보 (예: 인증된 기사님 이름) */
-  subtitle?: ReactNode;
 };
 
 /**
  * 뒤로 가기 + 가운데 제목 헤더 (앱 ScreenHeader). 오른쪽 버튼은 메인으로 가고,
  * 세션은 KioskSessionWatcher 가 끝낸다. 스크롤하면 내용이 비치는 반투명 면이다.
  */
-export function PageHeader({ title, backHref, homeLabel = '처음으로', subtitle }: PageHeaderProps) {
+export function PageHeader({ title, backHref, homeLabel = '처음으로' }: PageHeaderProps) {
   return (
     <header className="sticky top-0 z-30 grid min-h-16 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 bg-white/78 px-4 py-2 backdrop-blur-md">
       <div>
@@ -32,10 +29,7 @@ export function PageHeader({ title, backHref, homeLabel = '처음으로', subtit
           </Link>
         )}
       </div>
-      <div className="flex min-w-0 flex-col items-center text-center">
-        <h1 className="text-heading truncate font-bold">{title}</h1>
-        {subtitle && <p className="text-caption text-ink-secondary truncate">{subtitle}</p>}
-      </div>
+      <h1 className="text-heading min-w-0 truncate text-center font-bold">{title}</h1>
       <div className="flex justify-end">
         <ButtonLink href="/" variant="neutral" size="m" className="px-4">
           {homeLabel}

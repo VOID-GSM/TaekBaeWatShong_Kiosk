@@ -2,7 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+/** 카메라로 코드를 읽었을 때 보내는 이벤트. 화면을 만지지 않고 연속으로 찍어도 입력으로 친다. */
+export const SCAN_ACTIVITY_EVENT = 'kiosk:scan';
+
+/** 카메라 인식도 입력으로 치도록 타이머에 알린다. */
+export const notifyScanActivity = () => window.dispatchEvent(new Event(SCAN_ACTIVITY_EVENT));
+
+const ACTIVITY_EVENTS = [
+  'pointerdown',
+  'keydown',
+  'wheel',
+  'touchstart',
+  SCAN_ACTIVITY_EVENT,
+] as const;
 
 type UseIdleTimerOptions = {
   /** 입력이 없을 때 onIdle 까지 걸리는 시간 (초) */
@@ -14,7 +26,7 @@ type UseIdleTimerOptions = {
 
 /**
  * 화면 입력(터치·키보드)이 없으면 onIdle 을 부른다. 남은 시간(초)과 타이머를 다시 시작하는 reset 을 돌려준다.
- * USB 바코드 스캐너는 키보드 입력으로 들어오므로 스캔도 입력으로 친다.
+ * USB 바코드 스캐너는 키보드 입력으로 들어오고, 카메라 인식은 SCAN_ACTIVITY_EVENT 로 알려 오므로 스캔도 입력으로 친다.
  */
 export function useIdleTimer({ timeoutSeconds, onIdle, enabled = true }: UseIdleTimerOptions) {
   const [remaining, setRemaining] = useState(timeoutSeconds);

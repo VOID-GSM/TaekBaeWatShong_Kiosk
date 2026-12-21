@@ -12,25 +12,12 @@ export type ErrorResponse = {
   message?: string;
 };
 
-// ── 기사 QR ── POST /qr/scan
-
-export type DriverQrScanRequest = { qrToken: string };
-
-export type DriverQrScanResponse = {
-  driverId: number;
-  driverName: string;
-  deliveryCompany: string;
-  scannedAt: string;
-};
-
 // ── 키오스크 바코드 스캔 ── PATCH /parcel/kiosk/scan
 
 export type ParcelKioskScanRequest = {
   invoiceNumber: string;
-  /** 도착 처리할 때만 쓰고, 수령 처리할 때는 서버가 무시한다. */
-  zone?: Zone;
-  /** 가져가는 사람의 수령 QR 토큰. 있으면 수령 처리한다. */
-  claimerQrToken?: string;
+  /** 가져가는 사람의 수령 QR 토큰. 서버는 이것이 있으면 수령 처리한다. (키오스크는 회수만 하므로 항상 보낸다) */
+  claimerQrToken: string;
 };
 
 /**

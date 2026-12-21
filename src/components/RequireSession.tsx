@@ -16,11 +16,11 @@ type RequireSessionProps<R extends SessionRole> = {
 
 /**
  * QR 인증을 거친 사람만 화면을 볼 수 있게 막는다.
- * 세션이 없거나 역할이 다르면(학생 세션으로 기사 화면 등) redirectTo 로 보낸다.
+ * 세션이 없거나 역할이 다르면redirectTo 로 보낸다.
  *
  * @example
- * <RequireSession role="driver" redirectTo="/driver/scan">
- *   {(session) => <RegisterForm driver={session.driver} />}
+ * <RequireSession role="student" redirectTo="/student/scan">
+ *   {(session) => <ClaimForm claimerQrToken={session.claimerQrToken} />}
  * </RequireSession>
  */
 export function RequireSession<R extends SessionRole>({

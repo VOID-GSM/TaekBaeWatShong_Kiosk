@@ -20,7 +20,7 @@ const pretendard = localFont({
 
 export const metadata: Metadata = {
   title: '택배왔숑 키오스크',
-  description: '택배 등록과 회수를 위한 택배왔숑 키오스크',
+  description: '택배 회수를 위한 택배왔숑 키오스크',
   icons: { icon: '/logo-mark.svg' },
 };
 

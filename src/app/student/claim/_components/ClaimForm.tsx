@@ -6,10 +6,8 @@ import { useState } from 'react';
 
 import { isApiError } from '@/api/error';
 import { scanParcel } from '@/api/kiosk';
-import { MOCK_INVOICES } from '@/api/mock';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { Icon } from '@/components/Icon';
 import { InvoiceInput, isValidInvoice } from '@/components/InvoiceInput';
 import { Mascot } from '@/components/Mascot';
 import { ResultModal } from '@/components/ResultModal';
@@ -19,8 +17,8 @@ import type { ParcelResponse } from '@/types/api';
 
 const STEPS = [
   '선반에서 내 택배를 꺼내요',
-  '택배에 붙은 운송장 번호를 입력해요',
-  '수령 처리를 눌러요',
+  '택배에 붙은 운송장 바코드를 카메라에 비춰요',
+  '바코드가 읽히면 바로 수령 처리돼요',
 ];
 
 /** 서버가 수령 처리 대신 다른 결과를 줬을 때 (QR 을 같이 보냈으므로 보통은 생기지 않는다) */
@@ -54,6 +52,11 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
   // 세션은 메인에 도착하면 KioskSessionWatcher 가 지운다.
   const goHome = () => router.replace('/');
 
+  const handleScan = (scanned: string) => {
+    setInvoiceNumber(scanned);
+    claim.mutate({ invoiceNumber: scanned, claimerQrToken });
+  };
+
   const qrExpired = isApiError(claim.error) && claim.error.status === 400;
   const error =
     notice ??
@@ -61,7 +64,7 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
       toErrorCopy(claim.error, {
         400: {
           title: 'QR 시간이 지났어요',
-          description: '앱에서 수령 QR을 새로 열어 다시 보여 주세요.',
+          description: '앱에서 수령 QR을 다시 띄워 보여 주세요.',
         },
         403: {
           title: '가져갈 수 없는 택배예요',
@@ -79,7 +82,7 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
       <section className="wide:min-w-0 flex flex-col gap-5">
         <div className="flex items-end gap-4">
           <Mascot pose="sit" className="wide:w-36 w-24 shrink-0" />
-          <h2 className="text-display pb-2 font-bold">꺼낸 택배의 운송장 번호를 입력해 주세요</h2>
+          <h2 className="text-display pb-2 font-bold">꺼낸 택배의 바코드를 찍어 주세요</h2>
         </div>
         <Card className="flex flex-col gap-4">
           <ol className="flex flex-col gap-4">
@@ -92,10 +95,6 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
               </li>
             ))}
           </ol>
-          <p className="text-body text-ink-secondary border-line flex items-start gap-2 border-t pt-4">
-            <Icon name="info" className="text-ink-tertiary mt-0.5 size-5" />
-            수령 QR 한 번에 택배 1개를 가져갈 수 있어요. 여러 개라면 하나씩 처리해 주세요.
-          </p>
         </Card>
       </section>
 
@@ -103,7 +102,8 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
         <InvoiceInput
           value={invoiceNumber}
           onChange={setInvoiceNumber}
-          mockInvoices={[...MOCK_INVOICES.arrived, MOCK_INVOICES.pending[0]]}
+          onScan={handleScan}
+          scanEnabled={!claim.isPending && !claimed && !error}
         />
         <Button
           size="xl"
@@ -119,7 +119,7 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
         <ResultModal
           type="success"
           title="수령 처리를 마쳤어요"
-          description={`${claimed.ownerName ?? ''} 님의 ${claimed.alias} 택배예요. 다른 택배도 가져가려면 앱에서 새 수령 QR을 보여 주세요.`}
+          description={`${claimed.ownerName ?? ''} 님의 ${claimed.alias} 택배예요. 다른 택배도 가져가려면 앱에서 수령 QR을 다시 보여 주세요.`}
           actionLabel="처음으로"
           onAction={goHome}
           secondaryAction={{ label: '다른 택배 가져가기', onClick: restartWithNewQr }}
@@ -131,7 +131,7 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
           type="error"
           title={error.title}
           description={error.description}
-          actionLabel={qrExpired ? 'QR 다시 보여 주기' : '다시 입력하기'}
+          actionLabel={qrExpired ? 'QR 다시 보여 주기' : '확인'}
           onAction={() => {
             if (qrExpired) return restartWithNewQr();
             setNotice(null);
