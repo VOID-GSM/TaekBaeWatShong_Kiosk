@@ -1,5 +1,8 @@
 # 키오스크용 서버 API 요청서
 
+> **기록용 문서입니다.** 서버는 이 제안과 다르게 구현되었습니다 (키오스크 계정 로그인, `POST /qr/scan`, `PATCH /parcel/kiosk/scan`, 앱의 수령 QR).
+> 실제 연동 방식은 [README 의 서버 API 연결](../README.md#서버-api-연결)과 [개발 서버 Swagger](https://taekbaewatshong-dev.https.gsmsv.site/swagger-ui/index.html)를 봐 주세요.
+
 택배왔숑 키오스크(Next.js 웹)에서 쓸 서버 API 목록입니다.
 지금 서버 코드(`Role`, `SecurityConfig`, `DriverController`, `ParcelController`)를 기준으로 작성했습니다. 경로와 이름은 제안이므로 서버 컨벤션에 맞게 바꿔도 됩니다.
 

@@ -11,6 +11,8 @@ type ResultModalProps = {
   description?: string;
   actionLabel?: string;
   onAction: () => void;
+  /** 두 번째 버튼 (선택) */
+  secondaryAction?: { label: string; onClick: () => void };
   /** 지정하면 이 시간(초) 뒤에 onAction 을 자동으로 부른다. */
   autoCloseSeconds?: number;
 };
@@ -47,6 +49,7 @@ export function ResultModal({
   description,
   actionLabel = '확인',
   onAction,
+  secondaryAction,
   autoCloseSeconds,
 }: ResultModalProps) {
   const titleId = useId();
@@ -78,14 +81,21 @@ export function ResultModal({
         {title}
       </h2>
       {description && <p className="text-ink-secondary text-3xl leading-snug">{description}</p>}
-      <Button
-        variant={type === 'success' ? 'primary' : 'dark'}
-        size="lg"
-        fullWidth
-        onClick={onAction}
-      >
-        {actionLabel}
-      </Button>
+      <div className={`grid w-full gap-4 ${secondaryAction ? 'grid-cols-2' : ''}`}>
+        {secondaryAction && (
+          <Button variant="neutral" size="lg" onClick={secondaryAction.onClick}>
+            {secondaryAction.label}
+          </Button>
+        )}
+        <Button
+          variant={type === 'success' ? 'primary' : 'dark'}
+          size="lg"
+          fullWidth
+          onClick={onAction}
+        >
+          {actionLabel}
+        </Button>
+      </div>
       {autoCloseSeconds ? (
         <p className="text-ink-tertiary text-2xl">{secondsLeft}초 뒤에 자동으로 넘어가요</p>
       ) : null}

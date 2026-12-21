@@ -27,10 +27,9 @@ export function KioskSessionWatcher() {
     if (isHome) endKioskSession();
   }, [isHome]);
 
-  const goHome = useCallback(() => {
-    endKioskSession();
-    router.replace('/');
-  }, [router]);
+  // 세션은 메인에 도착했을 때 위 effect 가 지운다. 여기서 먼저 지우면
+  // RequireSession 이 세션이 없다고 보고 QR 화면으로 보내 버린다.
+  const goHome = useCallback(() => router.replace('/'), [router]);
 
   const { remaining, reset } = useIdleTimer({
     timeoutSeconds: env.idleTimeoutSeconds,

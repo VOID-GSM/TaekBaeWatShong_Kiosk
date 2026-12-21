@@ -1,64 +1,42 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
-import { scanStudentQr } from '@/api/kiosk';
-import { MOCK_EMPTY_STUDENT_QR, MOCK_STUDENT_QR } from '@/api/mock';
+import { MOCK_STUDENTS, mockClaimQr } from '@/api/mock';
 import { PageHeader } from '@/components/PageHeader';
-import { ResultModal } from '@/components/ResultModal';
 import { ScanScreen } from '@/components/ScanScreen';
-import { toErrorCopy } from '@/lib/errorMessage';
 import { useSessionStore } from '@/stores/session';
 
+/**
+ * 학생 수령 QR 인식. 서버에 QR 만 확인하는 API 가 없어서 여기서는 QR 값만 기억하고,
+ * 다음 화면에서 운송장 번호와 함께 보낼 때 서버가 확인한다.
+ */
 export default function StudentScanPage() {
   const router = useRouter();
   const startStudentSession = useSessionStore((state) => state.startStudentSession);
-
-  const scan = useMutation({
-    mutationFn: scanStudentQr,
-    onSuccess: (response) => {
-      startStudentSession(response);
-      router.push('/student/claim');
-    },
-  });
-
-  const error =
-    scan.error &&
-    toErrorCopy(scan.error, {
-      404: {
-        title: 'QR을 확인하지 못했어요',
-        description: '앱의 내 QR 화면을 새로 열어서 다시 보여 주세요.',
-      },
-      410: {
-        title: 'QR 시간이 지났어요',
-        description: '앱에서 새 QR이 나오면 다시 보여 주세요.',
-      },
-    });
 
   return (
     <>
       <PageHeader title="택배 회수" backHref="/" />
       <ScanScreen
-        title="앱에서 내 QR을 보여 주세요"
-        steps={['택배왔숑 앱에서 내 QR을 열어 주세요', '오른쪽 카메라에 휴대폰 화면을 비춰 주세요']}
-        isPending={scan.isPending}
-        onScan={(qrToken) => scan.mutate(qrToken)}
+        title="앱에서 수령 QR을 보여 주세요"
+        steps={[
+          '택배왔숑 앱에서 수령 QR을 열어 주세요',
+          '오른쪽 카메라에 휴대폰 화면을 비춰 주세요',
+        ]}
+        isPending={false}
+        onScan={(qrToken) => {
+          startStudentSession(qrToken);
+          router.push('/student/claim');
+        }}
         mockScans={[
-          { label: '홍길동 (택배 2개)', qrToken: MOCK_STUDENT_QR },
-          { label: '김하늘 (택배 없음)', qrToken: MOCK_EMPTY_STUDENT_QR },
-          { label: '잘못된 QR', qrToken: 'invalid' },
+          ...MOCK_STUDENTS.map(({ userId, name }) => ({
+            label: `${name} 수령 QR`,
+            qrToken: () => mockClaimQr(userId),
+          })),
+          { label: '만료된 QR', qrToken: 'invalid' },
         ]}
       />
-      {error && (
-        <ResultModal
-          type="error"
-          title={error.title}
-          description={error.description}
-          actionLabel="다시 인식하기"
-          onAction={() => scan.reset()}
-        />
-      )}
     </>
   );
 }

@@ -1,35 +1,28 @@
 import { create } from 'zustand';
 
-import type {
-  DriverProfile,
-  DriverScanResponse,
-  StudentProfile,
-  StudentScanResponse,
-} from '@/types/api';
+import type { DriverQrScanResponse } from '@/types/api';
 
-/** QR 인증으로 시작된 한 사람의 작업 세션. 키오스크에는 한 번에 한 명만 있다. */
+/**
+ * QR 인식으로 시작된 한 사람의 작업. 키오스크에는 한 번에 한 명만 있다.
+ * - 기사님: 서버에서 확인한 기사 정보
+ * - 학생: 앱의 수령 QR 토큰. 서버가 수령 처리할 때 확인하며, 택배 1개를 가져가면 폐기된다.
+ */
 export type KioskSession =
-  | { role: 'driver'; token: string; expiresAt: string; driver: DriverProfile }
-  | { role: 'student'; token: string; expiresAt: string; student: StudentProfile };
+  { role: 'driver'; driver: DriverQrScanResponse } | { role: 'student'; claimerQrToken: string };
 
 export type SessionRole = KioskSession['role'];
 
 type SessionState = {
   session: KioskSession | null;
-  startDriverSession: (response: DriverScanResponse) => void;
-  startStudentSession: (response: StudentScanResponse) => void;
+  startDriverSession: (driver: DriverQrScanResponse) => void;
+  startStudentSession: (claimerQrToken: string) => void;
   clearSession: () => void;
 };
 
-/**
- * 세션은 메모리에만 둔다 (새로고침하면 사라짐).
- * 공용 기기라서 localStorage 등에 남기지 않는다.
- */
+/** 공용 기기라서 세션은 메모리에만 둔다 (새로고침하면 사라짐). */
 export const useSessionStore = create<SessionState>()((set) => ({
   session: null,
-  startDriverSession: ({ sessionToken, expiresAt, driver }) =>
-    set({ session: { role: 'driver', token: sessionToken, expiresAt, driver } }),
-  startStudentSession: ({ sessionToken, expiresAt, student }) =>
-    set({ session: { role: 'student', token: sessionToken, expiresAt, student } }),
+  startDriverSession: (driver) => set({ session: { role: 'driver', driver } }),
+  startStudentSession: (claimerQrToken) => set({ session: { role: 'student', claimerQrToken } }),
   clearSession: () => set({ session: null }),
 }));
