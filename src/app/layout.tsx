@@ -3,6 +3,8 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { Noto_Sans_KR } from 'next/font/google';
 
+import { KioskSessionWatcher } from '@/components/KioskSessionWatcher';
+
 import { Providers } from './providers';
 
 const notoSansKr = Noto_Sans_KR({
@@ -27,7 +29,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="ko" className={`${notoSansKr.variable} h-full antialiased`}>
       <body className="flex h-dvh flex-col overflow-hidden font-sans">
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <KioskSessionWatcher />
+        </Providers>
       </body>
     </html>
   );

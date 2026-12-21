@@ -1,0 +1,58 @@
+'use client';
+
+import { usePathname, useRouter } from 'next/navigation';
+import { useCallback, useEffect } from 'react';
+
+import { useIdleTimer } from '@/hooks/useIdleTimer';
+import { env } from '@/lib/env';
+import { endKioskSession } from '@/lib/session';
+
+import { Button } from './Button';
+import { Modal } from './Modal';
+
+/** 남은 시간이 이 값(초) 이하가 되면 경고를 띄운다. */
+const WARNING_SECONDS = 10;
+
+/**
+ * 키오스크 전체에서 세션 수명을 관리한다. 루트 레이아웃에 한 번만 둔다.
+ * - 메인(/)으로 돌아오면 세션을 끝낸다. ("처음으로" 버튼, 완료 후 이동 모두 포함)
+ * - 메인이 아닌 화면에서 입력이 없으면 경고를 띄우고, 시간이 다 되면 메인으로 보낸다.
+ */
+export function KioskSessionWatcher() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const isHome = pathname === '/';
+
+  useEffect(() => {
+    if (isHome) endKioskSession();
+  }, [isHome]);
+
+  const goHome = useCallback(() => {
+    endKioskSession();
+    router.replace('/');
+  }, [router]);
+
+  const { remaining, reset } = useIdleTimer({
+    timeoutSeconds: env.idleTimeoutSeconds,
+    onIdle: goHome,
+    enabled: !isHome,
+  });
+
+  if (isHome || remaining > WARNING_SECONDS || remaining === 0) return null;
+
+  return (
+    <Modal labelledBy="idle-warning-title">
+      <span className="text-brand-text text-8xl font-black tabular-nums">{remaining}</span>
+      <h2 id="idle-warning-title" className="text-5xl font-black">
+        아직 사용 중이신가요?
+      </h2>
+      <p className="text-ink-secondary text-3xl">입력이 없으면 처음 화면으로 돌아갑니다.</p>
+      <div className="grid w-full grid-cols-2 gap-6">
+        <Button variant="neutral" onClick={goHome}>
+          처음으로
+        </Button>
+        <Button onClick={reset}>계속하기</Button>
+      </div>
+    </Modal>
+  );
+}

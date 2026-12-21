@@ -86,11 +86,11 @@
 
 ### 2단계. 공통 기반
 
-- [ ] API 클라이언트 (fetch 래퍼, 에러 처리, 토큰 첨부)
-- [ ] Zustand 세션 스토어 (인증된 기사 / 학생 정보, 초기화)
-- [ ] 인증하지 않으면 메인으로 보내는 가드
-- [ ] 입력이 없으면 메인으로 돌아가는 타이머
-- [ ] 공통 컴포넌트: 큰 버튼, 헤더(뒤로 / 처음으로), 로딩, 결과 모달
+- [x] API 클라이언트 (fetch 래퍼, 에러 처리, 토큰 첨부)
+- [x] Zustand 세션 스토어 (인증된 기사 / 학생 정보, 초기화)
+- [x] 인증하지 않으면 QR 인식 화면으로 보내는 가드
+- [x] 입력이 없으면 메인으로 돌아가는 타이머 (10초 전 경고)
+- [x] 공통 컴포넌트: 큰 버튼, 헤더(뒤로 / 처음으로), 로딩, 결과 모달
 
 ### 3단계. 화면 퍼블리싱 (목업 데이터)
 
@@ -148,7 +148,7 @@ Node.js 22.17 이상과 pnpm이 필요합니다.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # 서버 주소 등 환경 변수 설정
+cp .env.example .env.local   # 서버 주소, 키오스크 기기 ID / 키 설정
 pnpm dev                     # http://localhost:3000
 ```
 
@@ -159,5 +159,34 @@ pnpm dev                     # http://localhost:3000
 | `pnpm lint` / `pnpm lint:fix`       | ESLint 검사 / 자동 수정             |
 | `pnpm format` / `pnpm format:check` | Prettier 정리 / 검사                |
 | `pnpm typecheck`                    | 라우트 타입 생성 후 TypeScript 검사 |
+
+### 환경 변수
+
+| 이름                               | 쓰는 곳      | 설명                                                          |
+| ---------------------------------- | ------------ | ------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`              | 브라우저     | 택배왔숑 서버 주소                                            |
+| `NEXT_PUBLIC_IDLE_TIMEOUT_SECONDS` | 브라우저     | 입력이 없을 때 메인으로 돌아가기까지의 시간 (초)              |
+| `API_URL`                          | Next.js 서버 | 서버끼리 통신할 때의 서버 주소 (비우면 `NEXT_PUBLIC_API_URL`) |
+| `KIOSK_ID` / `KIOSK_SECRET`        | Next.js 서버 | 관리자 앱에서 키오스크를 등록하고 받은 기기 ID / 키           |
+
+기기 키는 브라우저에 노출되지 않도록 Next.js 서버(`/api/kiosk-token`)에서만 씁니다.
+
+## 인증 흐름
+
+```
+키오스크 토큰  브라우저 → /api/kiosk-token (Next.js 서버, 기기 키 보관) → POST /kiosk/auth/token
+              → 모든 요청에 Authorization: Bearer 로 자동 첨부, 만료 1분 전 자동 재발급
+사람 세션     QR 확인 응답의 sessionToken 을 Zustand 스토어(메모리)에 저장
+              → withSession 요청에 X-Kiosk-Session 으로 첨부
+              → 메인으로 돌아오거나 입력이 없으면 세션 종료(DELETE /kiosk/session)
+```
+
+| 파일                                     | 역할                                                                  |
+| ---------------------------------------- | --------------------------------------------------------------------- |
+| `src/api/client.ts`                      | `apiFetch` 서버 호출 공통 함수 (토큰 첨부, `ApiError` 변환, 401 처리) |
+| `src/api/kiosk.ts`                       | 키오스크 API 함수 모음                                                |
+| `src/stores/session.ts`                  | 현재 세션(기사 / 학생) 스토어                                         |
+| `src/components/RequireSession.tsx`      | 세션이 없으면 QR 인식 화면으로 보내는 가드                            |
+| `src/components/KioskSessionWatcher.tsx` | 입력 없음 타이머, 경고 모달, 메인 복귀 시 세션 종료                   |
 
 커밋할 때 husky + lint-staged가 바뀐 파일에 ESLint와 Prettier를 자동으로 실행합니다.

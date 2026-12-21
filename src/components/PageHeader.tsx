@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { ButtonLink } from './Button';
 
 type PageHeaderProps = {
   title: string;
@@ -6,27 +6,22 @@ type PageHeaderProps = {
   backHref?: string;
 };
 
+/** 화면 상단. "처음으로"를 누르면 메인으로 가고, 세션은 KioskSessionWatcher 가 끝낸다. */
 export function PageHeader({ title, backHref }: PageHeaderProps) {
   return (
     <header className="border-line flex h-28 shrink-0 items-center justify-between border-b px-10">
-      <div className="w-40">
+      <div className="w-44">
         {backHref && (
-          <Link
-            href={backHref}
-            className="bg-neutral-soft active:bg-line inline-flex h-16 items-center rounded-2xl px-6 text-2xl font-bold"
-          >
+          <ButtonLink href={backHref} variant="neutral" size="md">
             ← 뒤로
-          </Link>
+          </ButtonLink>
         )}
       </div>
       <h1 className="text-4xl font-black">{title}</h1>
-      <div className="flex w-40 justify-end">
-        <Link
-          href="/"
-          className="bg-neutral-soft active:bg-line inline-flex h-16 items-center rounded-2xl px-6 text-2xl font-bold"
-        >
+      <div className="flex w-44 justify-end">
+        <ButtonLink href="/" variant="neutral" size="md">
           처음으로
-        </Link>
+        </ButtonLink>
       </div>
     </header>
   );
