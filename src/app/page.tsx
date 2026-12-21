@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { Mascot } from '@/components/Mascot';
 
+import { HomeVoice } from './_components/HomeVoice';
+
 /**
  * 메인 화면. 키오스크가 하는 일은 택배 회수 하나라서, 화면 전체를 한 장의 밝은 귤색 그라데이션 위에 놓은
  * 시작 화면으로 만든다. 안내 → 마스코트 → 시작 버튼 순서이고,
@@ -34,6 +36,7 @@ export default function HomePage() {
       </div>
 
       <StartButton className="wide:hidden flex" />
+      <HomeVoice />
     </main>
   );
 }

@@ -11,7 +11,9 @@ import { Card } from '@/components/Card';
 import { InvoiceInput, isValidInvoice } from '@/components/InvoiceInput';
 import { Mascot } from '@/components/Mascot';
 import { ResultModal } from '@/components/ResultModal';
+import { useVoiceOnMount } from '@/hooks/useVoiceOnMount';
 import { type ErrorCopy, toErrorCopy } from '@/lib/errorMessage';
+import { playVoice, type VoiceLine } from '@/lib/voice';
 import { useSessionStore } from '@/stores/session';
 import type { ParcelResponse } from '@/types/api';
 
@@ -27,6 +29,24 @@ const NOT_CLAIMED: ErrorCopy = {
   description: '운송장 번호를 다시 확인해 주세요. 계속 안 되면 관리자에게 알려 주세요.',
 };
 
+/** 서버 오류에 맞는 음성 안내. 맞는 대본이 없으면 화면 안내만 한다. */
+function errorVoice(error: Error): VoiceLine | null {
+  if (!isApiError(error)) return null;
+  switch (error.status) {
+    case 400:
+      return 'qr_fail';
+    case 403:
+      return 'not_owner';
+    case 404:
+      return 'not_found';
+    case 409:
+      // 409 는 이미 수령한 택배와 도착 처리 전인 택배 둘 다라서, 이미 수령한 경우만 읽는다.
+      return error.message.includes('이미') ? 'already' : null;
+    default:
+      return null;
+  }
+}
+
 type ClaimFormProps = { claimerQrToken: string };
 
 export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
@@ -36,11 +56,19 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
   const [claimed, setClaimed] = useState<ParcelResponse | null>(null);
   const [notice, setNotice] = useState<ErrorCopy | null>(null);
 
+  useVoiceOnMount('qr_ok');
+
   const claim = useMutation({
     mutationFn: scanParcel,
     onSuccess: ({ action, parcel }) => {
-      if (action === 'CLAIMED') setClaimed(parcel);
-      else setNotice(NOT_CLAIMED);
+      if (action === 'CLAIMED') {
+        setClaimed(parcel);
+        playVoice('claim_done');
+      } else setNotice(NOT_CLAIMED);
+    },
+    onError: (error) => {
+      const line = errorVoice(error);
+      if (line) playVoice(line);
     },
   });
 
