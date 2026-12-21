@@ -25,6 +25,30 @@
   --color-success-soft: #e5f4e3;
 
   --font-sans: var(--font-noto-sans-kr), system-ui, sans-serif;
+  --font-display: var(--font-jua), var(--font-noto-sans-kr), sans-serif;
+
+  --animate-scan-line: scan-line 2.4s ease-in-out infinite;
+  --animate-zone-glow: zone-glow 1.6s ease-in-out infinite;
+
+  @keyframes scan-line {
+    0%,
+    100% {
+      top: 12%;
+    }
+    50% {
+      top: 84%;
+    }
+  }
+
+  @keyframes zone-glow {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(242 163 90 / 0.55);
+    }
+    50% {
+      box-shadow: 0 0 0 14px rgb(242 163 90 / 0);
+    }
+  }
 }
 
 html,
@@ -35,6 +59,8 @@ body {
 body {
   background: var(--color-app);
   color: var(--color-ink);
+  /* 한글이 단어 중간에서 줄바꿈되지 않게 한다. */
+  word-break: keep-all;
   /* 키오스크: 길게 눌러 선택·확대·당겨서 새로고침이 일어나지 않게 막는다. */
   user-select: none;
   -webkit-user-select: none;

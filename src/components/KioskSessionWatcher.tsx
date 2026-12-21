@@ -43,7 +43,7 @@ export function KioskSessionWatcher() {
   return (
     <Modal labelledBy="idle-warning-title">
       <span className="text-brand-text text-8xl font-black tabular-nums">{remaining}</span>
-      <h2 id="idle-warning-title" className="text-5xl font-black">
+      <h2 id="idle-warning-title" className="font-display text-6xl">
         아직 사용 중이신가요?
       </h2>
       <p className="text-ink-secondary text-3xl">입력이 없으면 처음 화면으로 돌아갑니다.</p>

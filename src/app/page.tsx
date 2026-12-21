@@ -3,40 +3,38 @@ import Link from 'next/link';
 
 export default function HomePage() {
   return (
-    <main className="from-brand-soft to-app flex flex-1 flex-col items-center justify-center gap-16 bg-linear-to-b p-12">
-      <div className="flex flex-col items-center gap-6">
-        <Image
-          src="/logo.png"
-          alt="택배왔숑"
-          width={160}
-          height={160}
-          priority
-          className="rounded-4xl"
-        />
-        <p className="text-ink-secondary text-3xl font-medium">원하는 작업을 눌러 주세요</p>
-      </div>
+    <main className="flex flex-1 flex-col gap-12 px-16 pt-14 pb-16">
+      <header className="flex items-center gap-6">
+        <Image src="/logo.png" alt="" width={96} height={96} priority className="rounded-3xl" />
+        <div>
+          <h1 className="font-display text-6xl">택배왔숑</h1>
+          <p className="text-ink-secondary mt-1 text-2xl">할 일을 골라 주세요</p>
+        </div>
+      </header>
 
-      <div className="grid w-full max-w-5xl grid-cols-2 gap-10">
+      <div className="grid flex-1 grid-cols-2 gap-10 portrait:grid-cols-1">
         <Link
           href="/driver/scan"
-          className="bg-brand active:bg-brand-strong flex aspect-square flex-col items-center justify-center gap-4 rounded-[2.5rem] shadow-sm transition-colors"
+          className="bg-brand active:bg-brand-strong flex flex-col justify-between rounded-[3rem] p-14 transition-colors"
         >
-          <span className="text-7xl" aria-hidden>
-            📦
+          <span className="text-3xl font-bold">택배 기사님</span>
+          <span>
+            <span className="font-display block text-[7rem] leading-none">택배 등록</span>
+            <span className="mt-6 block text-3xl font-medium">QR 카드를 찍고 택배를 맡겨요</span>
           </span>
-          <span className="text-6xl font-black">택배 등록</span>
-          <span className="text-ink-secondary text-2xl font-medium">택배 기사님</span>
         </Link>
 
         <Link
           href="/student/scan"
-          className="bg-dark flex aspect-square flex-col items-center justify-center gap-4 rounded-[2.5rem] text-white shadow-sm transition-colors active:bg-black"
+          className="bg-dark flex flex-col justify-between rounded-[3rem] p-14 text-white transition-colors active:bg-black"
         >
-          <span className="text-7xl" aria-hidden>
-            🙋
+          <span className="text-line-strong text-3xl font-bold">학생</span>
+          <span>
+            <span className="font-display block text-[7rem] leading-none">택배 회수</span>
+            <span className="text-line-strong mt-6 block text-3xl font-medium">
+              앱의 내 QR을 찍고 택배를 찾아가요
+            </span>
           </span>
-          <span className="text-6xl font-black">택배 회수</span>
-          <span className="text-line-strong text-2xl font-medium">학생</span>
         </Link>
       </div>
     </main>
