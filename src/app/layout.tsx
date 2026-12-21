@@ -1,7 +1,7 @@
 import './globals.css';
 
 import type { Metadata, Viewport } from 'next';
-import { Noto_Sans_KR } from 'next/font/google';
+import { Jua, Noto_Sans_KR } from 'next/font/google';
 
 import { KioskSessionWatcher } from '@/components/KioskSessionWatcher';
 
@@ -11,6 +11,13 @@ const notoSansKr = Noto_Sans_KR({
   variable: '--font-noto-sans-kr',
   subsets: ['latin'],
   weight: ['400', '500', '700', '900'],
+});
+
+/** 로고처럼 둥근 글꼴. 큰 제목과 보관 구역 글자에만 쓴다. */
+const jua = Jua({
+  variable: '--font-jua',
+  subsets: ['latin'],
+  weight: '400',
 });
 
 export const metadata: Metadata = {
@@ -27,7 +34,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="ko" className={`${notoSansKr.variable} h-full antialiased`}>
+    <html lang="ko" className={`${notoSansKr.variable} ${jua.variable} h-full antialiased`}>
       <body className="flex h-dvh flex-col overflow-hidden font-sans">
         <Providers>
           {children}

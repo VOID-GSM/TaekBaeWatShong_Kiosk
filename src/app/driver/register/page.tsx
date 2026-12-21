@@ -1,19 +1,24 @@
 'use client';
 
 import { PageHeader } from '@/components/PageHeader';
-import { PagePlaceholder } from '@/components/PagePlaceholder';
 import { RequireSession } from '@/components/RequireSession';
+import { useSessionStore } from '@/stores/session';
+
+import { RegisterForm } from './_components/RegisterForm';
 
 export default function DriverRegisterPage() {
+  const session = useSessionStore((state) => state.session);
+  const driver = session?.role === 'driver' ? session.driver : null;
+
   return (
     <>
-      <PageHeader title="택배 등록" backHref="/driver/scan" />
+      <PageHeader
+        title="택배 등록"
+        homeLabel="등록 끝내기"
+        subtitle={driver && `${driver.deliveryCompany} ${driver.driverName} 기사님`}
+      />
       <RequireSession role="driver" redirectTo="/driver/scan">
-        {({ driver }) => (
-          <PagePlaceholder
-            description={`${driver.deliveryCompany} ${driver.driverName} 기사님, 운송장 번호를 스캔하고 보관 구역을 선택하는 화면입니다`}
-          />
-        )}
+        {() => <RegisterForm />}
       </RequireSession>
     </>
   );

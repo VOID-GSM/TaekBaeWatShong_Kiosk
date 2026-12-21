@@ -15,10 +15,30 @@ type ResultModalProps = {
   autoCloseSeconds?: number;
 };
 
-const icons = {
-  success: { emoji: '✅', ring: 'bg-success-soft' },
-  error: { emoji: '⚠️', ring: 'bg-danger-soft' },
-} as const;
+/** 이모지는 기기마다 모양이 달라서 아이콘을 직접 그린다. */
+function ResultIcon({ type }: { type: ResultModalProps['type'] }) {
+  const success = type === 'success';
+  return (
+    <span
+      aria-hidden
+      className={`flex size-28 items-center justify-center rounded-full ${
+        success ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'
+      }`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="size-14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {success ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M12 6v7.5M12 18h.01" />}
+      </svg>
+    </span>
+  );
+}
 
 /** 처리 결과(성공·실패) 안내. */
 export function ResultModal({
@@ -53,13 +73,8 @@ export function ResultModal({
 
   return (
     <Modal labelledBy={titleId}>
-      <span
-        className={`flex size-28 items-center justify-center rounded-full text-6xl ${icons[type].ring}`}
-        aria-hidden
-      >
-        {icons[type].emoji}
-      </span>
-      <h2 id={titleId} className="text-5xl font-black">
+      <ResultIcon type={type} />
+      <h2 id={titleId} className="font-display text-6xl">
         {title}
       </h2>
       {description && <p className="text-ink-secondary text-3xl leading-snug">{description}</p>}
