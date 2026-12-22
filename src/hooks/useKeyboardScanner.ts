@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 
-/** 스캐너는 글자를 몇 ms 간격으로 몰아서 친다. 사람이 이보다 빨리 치기는 어렵다. */
-const MAX_KEY_GAP_MS = 80;
+/** 스캐너는 글자를 몇 ms 간격으로 몰아서 친다. 느린 기기에서 조금 밀려도 한 번의 스캔으로 이어 붙인다. */
+const MAX_KEY_GAP_MS = 150;
 
 type UseKeyboardScannerOptions = {
   /** false 면 읽은 값을 버린다 (처리 중이거나 안내 창이 떠 있을 때). */
@@ -31,7 +31,8 @@ export function useKeyboardScanner({ enabled, onScan, minLength = 6 }: UseKeyboa
     let lastKeyAt = 0;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      const now = performance.now();
+      // 처리한 시각이 아니라 키가 눌린 시각으로 잰다. 카메라 인식으로 화면이 바쁘면 처리가 늦어지기 때문이다.
+      const now = event.timeStamp;
       if (now - lastKeyAt > MAX_KEY_GAP_MS) buffer = '';
       lastKeyAt = now;
 

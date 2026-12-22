@@ -10,18 +10,18 @@
 
 ## 기술 스택
 
-| 구분          | 기술                                                          |
-| ------------- | ------------------------------------------------------------- |
-| 프레임워크    | Next.js (App Router)                                          |
-| 언어          | TypeScript                                                    |
-| 스타일        | Tailwind CSS v4 (APP 디자인 토큰을 옮김, Pretendard 폰트)     |
-| 패키지 매니저 | pnpm                                                          |
-| QR 인식       | @zxing/browser (웹캠). USB 스캐너를 쓰면 키보드 입력으로 받음 |
-| 서버 통신     | TanStack Query + fetch (Next.js Route Handler 프록시)         |
-| 상태 관리     | Zustand                                                       |
-| 검증          | zod                                                           |
-| 코드 품질     | ESLint + Prettier (APP 레포 규칙을 따름)                      |
-| 실행 환경     | Chrome 키오스크 모드 (`--kiosk`)                              |
+| 구분          | 기술                                                      |
+| ------------- | --------------------------------------------------------- |
+| 프레임워크    | Next.js (App Router)                                      |
+| 언어          | TypeScript                                                |
+| 스타일        | Tailwind CSS v4 (APP 디자인 토큰을 옮김, Pretendard 폰트) |
+| 패키지 매니저 | pnpm                                                      |
+| QR 인식       | zxing-wasm (웹캠). USB 스캐너를 쓰면 키보드 입력으로 받음 |
+| 서버 통신     | TanStack Query + fetch (Next.js Route Handler 프록시)     |
+| 상태 관리     | Zustand                                                   |
+| 검증          | zod                                                       |
+| 코드 품질     | ESLint + Prettier (APP 레포 규칙을 따름)                  |
+| 실행 환경     | Chrome 키오스크 모드 (`--kiosk`)                          |
 
 ## 화면 흐름
 
@@ -52,7 +52,7 @@
 
 ### QR · 바코드 인식
 
-- **웹캠**: `@zxing/browser` 로 수령 QR과 운송장 바코드(Code 128·Code 39·ITF 등)를 읽습니다.
+- **웹캠**: `zxing-wasm` 으로 수령 QR과 운송장 바코드(Code 128·Code 39·ITF 등)를 읽습니다.
 - **USB 스캐너**: 키보드처럼 빠르게 입력하고 Enter 를 누르는 방식이면 어느 화면에서든 받습니다. 한글 입력 상태여도 영문으로 되돌려 읽습니다.
 - 운송장 바코드는 공백·하이픈을 지우고 10~14자리 숫자일 때만 받습니다. 바코드가 안 읽히면 "번호 직접 입력하기"로 키패드를 씁니다.
 - 같은 코드가 카메라 앞에 계속 있으면 한 번만 처리하고, 2초 이상 안 보였다가 다시 보여야 다시 처리합니다.
