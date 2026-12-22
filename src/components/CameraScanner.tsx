@@ -1,28 +1,15 @@
 'use client';
 
-import { BarcodeFormat, BrowserMultiFormatReader, type IScannerControls } from '@zxing/browser';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { notifyScanActivity } from '@/hooks/useIdleTimer';
+import { prepareCodeReader, readCode, type ScanKind } from '@/lib/codeReader';
 
 import { Button } from './Button';
 import { Spinner } from './Spinner';
 
-export type ScanKind = 'qr' | 'barcode';
-
-/** 국내 택배 운송장 바코드는 대부분 Code 128 이고, 일부 택배사가 Code 39·ITF 등을 쓴다. */
-const FORMATS: Record<ScanKind, BarcodeFormat[]> = {
-  qr: [BarcodeFormat.QR_CODE],
-  barcode: [
-    BarcodeFormat.CODE_128,
-    BarcodeFormat.CODE_39,
-    BarcodeFormat.CODE_93,
-    BarcodeFormat.ITF,
-    BarcodeFormat.CODABAR,
-    BarcodeFormat.EAN_13,
-  ],
-};
-
+/** 한 장을 읽고 나서 다음 장을 읽기까지 쉬는 시간. 느린 기기에서도 화면과 스캐너 입력이 밀리지 않게 한다. */
+const READ_INTERVAL_MS = 80;
 /** 같은 코드가 이 시간 동안 안 보였다가 다시 보여야 새로 인식한 것으로 친다. */
 const SAME_CODE_GAP_MS = 2000;
 
@@ -71,7 +58,7 @@ export function CameraScanner({
     if (!video) return;
 
     let cancelled = false;
-    let controls: IScannerControls | null = null;
+    let timer: number | undefined;
 
     const handleText = (text: string) => {
       const now = Date.now();
@@ -83,11 +70,26 @@ export function CameraScanner({
       onDetectRef.current(text);
     };
 
-    const reader = new BrowserMultiFormatReader(undefined, {
-      delayBetweenScanAttempts: 100,
-      delayBetweenScanSuccess: 200,
-    });
-    reader.possibleFormats = FORMATS[kind];
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+
+    const readLoop = async () => {
+      if (cancelled) return;
+      try {
+        if (context && video.videoWidth > 0) {
+          if (canvas.width !== video.videoWidth) canvas.width = video.videoWidth;
+          if (canvas.height !== video.videoHeight) canvas.height = video.videoHeight;
+          context.drawImage(video, 0, 0);
+          const image = context.getImageData(0, 0, canvas.width, canvas.height);
+          const text = await readCode(image, kind);
+          if (text && !cancelled) handleText(text);
+        }
+      } catch (error) {
+        // 한 장을 못 읽어도 다음 장을 계속 읽는다.
+        console.error('[scan]', error);
+      }
+      if (!cancelled) timer = window.setTimeout(readLoop, READ_INTERVAL_MS);
+    };
 
     /*
      * 카메라를 한 번에 하나만 연다. 개발 모드(StrictMode)에서는 effect 가 곧바로 두 번 돌아서,
@@ -111,11 +113,10 @@ export function CameraScanner({
         video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
       });
       if (cancelled) return;
-      const started = await reader.decodeFromStream(stream, video, (result) => {
-        if (result) handleText(result.getText().trim());
-      });
-      if (cancelled) return started.stop();
-      controls = started;
+      video.srcObject = stream;
+      await Promise.all([video.play(), prepareCodeReader()]);
+      if (cancelled) return;
+      readLoop();
       setCamera({ status: 'ready' });
     })()
       .catch((error: unknown) => {
@@ -134,9 +135,9 @@ export function CameraScanner({
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
       // 아직 여는 중이면 위의 finally 가 닫고 풀어 준다.
       if (!settled) return;
-      controls?.stop();
       stopStream(stream, video);
       release();
     };
