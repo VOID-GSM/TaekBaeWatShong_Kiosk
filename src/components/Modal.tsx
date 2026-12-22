@@ -14,7 +14,7 @@ export function Modal({ children, labelledBy }: ModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className="shadow-floating flex w-full max-w-160 flex-col items-center gap-5 rounded-t-2xl bg-white px-6 pt-8 pb-6 text-center sm:rounded-2xl sm:p-10"
+        className="shadow-floating flex max-h-full w-full max-w-160 flex-col items-center gap-5 overflow-y-auto rounded-t-2xl bg-white px-6 pt-8 pb-6 text-center sm:rounded-2xl sm:p-10"
       >
         {children}
       </div>

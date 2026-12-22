@@ -8,13 +8,12 @@ type KeypadProps = {
   onClear: () => void;
 };
 
-const keyClass =
-  'pressable flex min-h-14 wide:min-h-0 items-center justify-center rounded-md font-semibold';
+const keyClass = 'pressable flex min-h-0 items-center justify-center rounded-md font-semibold';
 
 /** 키보드가 없는 키오스크용 숫자 키패드. */
 export function Keypad({ onDigit, onBackspace, onClear }: KeypadProps) {
   return (
-    <div className="wide:flex-1 wide:min-h-0 grid grid-cols-3 grid-rows-4 gap-2">
+    <div className="grid min-h-0 flex-1 grid-cols-3 grid-rows-4 gap-2">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
         <button
           key={digit}

@@ -12,7 +12,7 @@ import { HomeVoice } from './_components/HomeVoice';
  */
 export default function HomePage() {
   return (
-    <main className="wide:grid wide:grid-cols-[1fr_1fr] wide:items-center wide:gap-14 wide:px-16 wide:py-12 flex flex-1 flex-col gap-8 bg-[linear-gradient(170deg,#fffbf7_0%,#fff1e3_50%,#ffdfbf_100%)] px-6 pt-14 pb-8">
+    <main className="wide:grid wide:grid-cols-[1fr_1fr] wide:items-center wide:gap-14 wide:px-16 wide:py-12 flex min-h-0 flex-1 flex-col gap-8 bg-[linear-gradient(170deg,#fffbf7_0%,#fff1e3_50%,#ffdfbf_100%)] px-6 pt-14 pb-8">
       <section className="wide:gap-12 flex flex-col gap-4">
         <div className="flex flex-col gap-4">
           <h1 className="text-[clamp(2rem,0.9rem+4.4vmin,5rem)] leading-[1.2] font-bold tracking-[-0.03em] whitespace-nowrap">

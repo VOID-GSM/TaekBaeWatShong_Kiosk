@@ -51,7 +51,7 @@ export function InvoiceInput({ value, onChange, onScan, scanEnabled }: InvoiceIn
       : '숫자를 눌러 운송장 번호를 입력해 주세요';
 
   return (
-    <div className="wide:flex-1 wide:min-h-0 flex flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <output
         aria-live="polite"
         className={`flex h-20 shrink-0 items-center rounded-md border bg-white px-5 tabular-nums ${
@@ -75,7 +75,7 @@ export function InvoiceInput({ value, onChange, onScan, scanEnabled }: InvoiceIn
           enabled={scanEnabled}
           onDetect={handleScan}
           hint="운송장 바코드를 네모 안에 맞춰 주세요"
-          className="wide:flex-1 wide:min-h-0 wide:aspect-auto aspect-[4/3] w-full"
+          className="min-h-0 w-full flex-1"
         />
       ) : (
         <Keypad
