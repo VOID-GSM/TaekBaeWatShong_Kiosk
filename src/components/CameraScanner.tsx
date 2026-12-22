@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { notifyScanActivity } from '@/hooks/useIdleTimer';
 import { prepareCodeReader, readCode, type ScanKind } from '@/lib/codeReader';
+import { openCamera } from '@/lib/openCamera';
 
 import { Button } from './Button';
 import { Spinner } from './Spinner';
@@ -108,10 +109,7 @@ export function CameraScanner({
       await previous;
       if (cancelled) return;
       if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'NotSupportedError');
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
-      });
+      stream = await openCamera();
       if (cancelled) return;
       video.srcObject = stream;
       await Promise.all([video.play(), prepareCodeReader()]);
