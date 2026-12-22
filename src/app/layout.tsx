@@ -35,8 +35,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="ko" className={`${pretendard.variable} antialiased`}>
-      {/* 넓은 가로 화면에서는 한 화면에 고정하고, 좁은 화면에서는 세로로 스크롤한다. */}
-      <body className="wide:h-dvh wide:overflow-hidden flex min-h-dvh flex-col">
+      {/* 키오스크라서 어떤 화면 크기든 한 화면에 고정한다. 각 화면이 남는 높이를 카메라·키패드에 나눠 준다. */}
+      <body className="flex h-dvh flex-col overflow-hidden">
         <Providers>
           {children}
           <KioskSessionWatcher />
