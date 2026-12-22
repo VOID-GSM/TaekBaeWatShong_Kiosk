@@ -13,7 +13,7 @@ const keyClass = 'pressable flex min-h-0 items-center justify-center rounded-md 
 /** 키보드가 없는 키오스크용 숫자 키패드. */
 export function Keypad({ onDigit, onBackspace, onClear }: KeypadProps) {
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-3 grid-rows-4 gap-2">
+    <div className="low:gap-1.5 grid min-h-0 flex-1 grid-cols-3 grid-rows-4 gap-2 contain-size">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
         <button
           key={digit}
