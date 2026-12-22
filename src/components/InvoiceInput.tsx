@@ -5,29 +5,24 @@ import { useEffect, useState } from 'react';
 import { useKeyboardScanner } from '@/hooks/useKeyboardScanner';
 import { groupDigits } from '@/lib/format';
 
-import { CameraScanner } from './CameraScanner';
-import { Icon } from './Icon';
 import { Keypad } from './Keypad';
 
 const MAX_INVOICE_LENGTH = 14;
 
-type InputMode = 'barcode' | 'keypad';
-
 type InvoiceInputProps = {
   value: string;
   onChange: (value: string) => void;
-  /** 운송장 바코드를 읽었을 때 (카메라 또는 USB 스캐너). 번호는 숫자만 남겨서 넘긴다. */
+  /** 운송장 바코드를 읽었을 때 (USB 스캐너). 번호는 숫자만 남겨서 넘긴다. */
   onScan: (invoiceNumber: string) => void;
   /** false 면 바코드를 읽어도 무시한다 (처리 중이거나 안내 창이 떠 있을 때). */
   scanEnabled: boolean;
 };
 
 /**
- * 운송장 번호 입력. 기본은 바코드 스캔(웹캠·USB 스캐너)이고, 바코드가 읽히지 않으면 숫자 키패드로 입력한다.
- * USB 스캐너는 어느 방식이든 늘 받는다. 입력칸은 앱 TextField 모양이다.
+ * 운송장 번호 입력. USB 스캐너로 바코드를 찍고, 읽히지 않으면 숫자 키패드로 입력한다.
+ * 카메라로는 받지 않는다(키오스크 카메라는 초점이 고정이라 가는 운송장 바코드를 못 읽는다). 입력칸은 앱 TextField 모양이다.
  */
 export function InvoiceInput({ value, onChange, onScan, scanEnabled }: InvoiceInputProps) {
-  const [mode, setMode] = useState<InputMode>('barcode');
   const [notInvoice, setNotInvoice] = useState(false);
 
   useEffect(() => {
@@ -45,11 +40,6 @@ export function InvoiceInput({ value, onChange, onScan, scanEnabled }: InvoiceIn
 
   useKeyboardScanner({ enabled: scanEnabled, onScan: handleScan, minLength: 8 });
 
-  const placeholder =
-    mode === 'barcode'
-      ? '운송장 바코드를 카메라에 비춰 주세요'
-      : '숫자를 눌러 운송장 번호를 입력해 주세요';
-
   return (
     <div className="low:gap-2 flex flex-1 flex-col gap-3">
       <output
@@ -63,42 +53,17 @@ export function InvoiceInput({ value, onChange, onScan, scanEnabled }: InvoiceIn
         }`}
       >
         {notInvoice
-          ? '운송장 바코드가 아니에요. 다른 바코드를 비춰 주세요'
+          ? '운송장 바코드가 아니에요. 다른 바코드를 찍어 주세요'
           : value
             ? groupDigits(value)
-            : placeholder}
+            : '스캐너로 운송장 바코드를 찍어 주세요'}
       </output>
 
-      {mode === 'barcode' ? (
-        <CameraScanner
-          kind="barcode"
-          enabled={scanEnabled}
-          onDetect={handleScan}
-          hint="운송장 바코드를 네모 안에 맞춰 주세요"
-          className="min-h-0 w-full flex-1"
-        />
-      ) : (
-        <Keypad
-          onDigit={(digit) => value.length < MAX_INVOICE_LENGTH && onChange(value + digit)}
-          onBackspace={() => onChange(value.slice(0, -1))}
-          onClear={() => onChange('')}
-        />
-      )}
-
-      <button
-        type="button"
-        onClick={() => setMode(mode === 'barcode' ? 'keypad' : 'barcode')}
-        className="pressable bg-neutral-soft text-body text-ink-secondary low:h-10 flex h-14 shrink-0 items-center justify-center gap-2 rounded-md font-semibold"
-      >
-        {mode === 'barcode' ? (
-          '바코드가 안 읽히면 번호 직접 입력하기'
-        ) : (
-          <>
-            <Icon name="scanBarcode" className="size-6" />
-            바코드로 찍기
-          </>
-        )}
-      </button>
+      <Keypad
+        onDigit={(digit) => value.length < MAX_INVOICE_LENGTH && onChange(value + digit)}
+        onBackspace={() => onChange(value.slice(0, -1))}
+        onClear={() => onChange('')}
+      />
     </div>
   );
 }

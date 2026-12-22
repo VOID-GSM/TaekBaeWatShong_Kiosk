@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { notifyScanActivity } from '@/hooks/useIdleTimer';
-import { prepareCodeReader, readCode, type ScanKind } from '@/lib/codeReader';
+import { prepareCodeReader, readQr } from '@/lib/codeReader';
 import { openCamera } from '@/lib/openCamera';
 
 import { Button } from './Button';
@@ -18,7 +18,6 @@ type CameraState =
   { status: 'starting' } | { status: 'ready' } | { status: 'error'; message: string };
 
 type CameraScannerProps = {
-  kind: ScanKind;
   /** false 면 읽은 값을 버린다 (처리 중이거나 안내 창이 떠 있을 때). 카메라는 계속 켜 둔다. */
   enabled: boolean;
   onDetect: (text: string) => void;
@@ -30,11 +29,10 @@ type CameraScannerProps = {
 };
 
 /**
- * 웹캠으로 QR·바코드를 읽는다. 카메라 화면 위에 앱 회수 화면과 같은 네모 틀을 그린다.
+ * 웹캠으로 QR 을 읽는다. 카메라 화면 위에 앱 회수 화면과 같은 네모 틀을 그린다.
  * 코드가 카메라 앞에 계속 있으면 계속 읽히므로, 한 번 넘긴 코드는 잠깐 사라졌다 다시 보일 때만 다시 넘긴다.
  */
 export function CameraScanner({
-  kind,
   enabled,
   onDetect,
   hint,
@@ -82,7 +80,7 @@ export function CameraScanner({
           if (canvas.height !== video.videoHeight) canvas.height = video.videoHeight;
           context.drawImage(video, 0, 0);
           const image = context.getImageData(0, 0, canvas.width, canvas.height);
-          const text = await readCode(image, kind);
+          const text = await readQr(image);
           if (text && !cancelled) handleText(text);
         }
       } catch (error) {
@@ -139,7 +137,7 @@ export function CameraScanner({
       stopStream(stream, video);
       release();
     };
-  }, [kind, attempt]);
+  }, [attempt]);
 
   const retry = () => {
     setCamera({ status: 'starting' });
@@ -158,7 +156,7 @@ export function CameraScanner({
         }`}
       />
 
-      <div className={`absolute ${kind === 'qr' ? 'inset-[16%]' : 'inset-x-[8%] inset-y-[24%]'}`}>
+      <div className="absolute inset-[16%]">
         {(
           [
             'top-0 left-0 border-t-4 border-l-4 rounded-tl-lg',
@@ -167,10 +165,7 @@ export function CameraScanner({
             'bottom-0 right-0 border-r-4 border-b-4 rounded-br-lg',
           ] as const
         ).map((corner) => (
-          <span
-            key={corner}
-            className={`absolute border-white ${kind === 'qr' ? 'size-[22%]' : 'h-[30%] w-[12%]'} ${corner}`}
-          />
+          <span key={corner} className={`absolute size-[22%] border-white ${corner}`} />
         ))}
         {enabled && camera.status === 'ready' && (
           // 틀과 같은 크기의 겉 상자를 0%→100% 옮겨서, 선이 틀 맨 위에서 맨 아래까지 오간다.
