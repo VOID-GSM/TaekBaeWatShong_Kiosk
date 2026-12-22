@@ -19,8 +19,8 @@ import type { ParcelResponse } from '@/types/api';
 
 const STEPS = [
   '선반에서 내 택배를 꺼내요',
-  '택배에 붙은 운송장 바코드를 카메라에 비춰요',
-  '바코드가 읽히면 바로 수령 처리돼요',
+  '스캐너로 택배에 붙은 운송장 바코드를 찍어요',
+  '바코드가 안 읽히면 번호를 눌러 입력해요',
 ];
 
 /** 서버가 수령 처리 대신 다른 결과를 줬을 때 (QR 을 같이 보냈으므로 보통은 생기지 않는다) */
@@ -112,7 +112,7 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
           <Mascot pose="sit" className="wide:w-36 low:hidden w-24 shrink-0" />
           <h2 className="text-display low:pb-0 pb-2 font-bold">꺼낸 택배의 바코드를 찍어 주세요</h2>
         </div>
-        {/* 세로가 낮은 화면에서는 카메라를 크게 쓰도록 단계 안내를 숨긴다 (카메라 안내 문구와 음성이 같은 내용을 알려 준다). */}
+        {/* 세로가 낮은 화면에서는 키패드를 크게 쓰도록 단계 안내를 숨긴다 (입력칸 문구와 음성이 같은 내용을 알려 준다). */}
         <Card className="cramped:hidden flex flex-col gap-4">
           <ol className="flex flex-col gap-4">
             {STEPS.map((step, index) => (

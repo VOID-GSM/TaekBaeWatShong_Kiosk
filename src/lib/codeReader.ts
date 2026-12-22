@@ -1,12 +1,4 @@
-import { prepareZXingModule, readBarcodes, type ReadInputBarcodeFormat } from 'zxing-wasm/reader';
-
-export type ScanKind = 'qr' | 'barcode';
-
-/** 국내 택배 운송장 바코드는 대부분 Code 128 이고, 일부 택배사가 Code 39·ITF 등을 쓴다. */
-const FORMATS: Record<ScanKind, ReadInputBarcodeFormat[]> = {
-  qr: ['QRCode'],
-  barcode: ['Code128', 'Code39', 'Code93', 'ITF', 'Codabar', 'EAN13'],
-};
+import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
 
 let prepared: Promise<unknown> | null = null;
 
@@ -27,10 +19,10 @@ export function prepareCodeReader() {
   return prepared;
 }
 
-/** 화면 한 장에서 코드를 찾아 글자를 돌려준다. 없으면 null. */
-export async function readCode(image: ImageData, kind: ScanKind): Promise<string | null> {
+/** 화면 한 장에서 QR 코드를 찾아 글자를 돌려준다. 없으면 null. */
+export async function readQr(image: ImageData): Promise<string | null> {
   const [result] = await readBarcodes(image, {
-    formats: FORMATS[kind],
+    formats: ['QRCode'],
     tryHarder: true,
     maxNumberOfSymbols: 1,
   });

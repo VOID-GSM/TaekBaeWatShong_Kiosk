@@ -52,7 +52,6 @@ export function ScanScreen({
 
       <div className="flex min-h-0 w-full flex-1 items-center justify-center">
         <CameraScanner
-          kind="qr"
           enabled={enabled}
           onDetect={onScan}
           hint="QR 코드를 네모 안에 맞춰 주세요"
