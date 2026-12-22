@@ -90,11 +90,12 @@ type ScanGuideProps = {
 function ScanGuide({ title, steps, tip, onClose }: ScanGuideProps) {
   const titleId = useId();
   return (
-    <Modal labelledBy={titleId}>
+    // 넓은 가로 화면은 세로가 낮아서 단계를 2칸으로 놓아 한 화면에 들어가게 한다.
+    <Modal labelledBy={titleId} className="wide:max-w-240 short:gap-4 short:sm:p-8">
       <h2 id={titleId} className="text-title font-bold">
         {title}
       </h2>
-      <ol className="flex w-full flex-col gap-5 text-left">
+      <ol className="wide:grid wide:grid-cols-2 wide:gap-x-8 wide:gap-y-6 short:gap-y-4 flex w-full flex-col gap-5 text-left">
         {steps.map((step, index) => (
           <li key={step.title} className="flex items-start gap-4">
             <span className="bg-brand-soft text-brand-text text-body flex size-10 shrink-0 items-center justify-center rounded-full font-bold">
