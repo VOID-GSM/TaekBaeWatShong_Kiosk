@@ -6,6 +6,7 @@
  * 반응형: --spacing 이 화면 짧은 변(vmin)에 따라 4px(휴대폰) ~ 7px(1080px 이상 키오스크)로 바뀐다.
  * 간격·높이·모서리를 모두 이 값의 배수로 쓰므로, 앱의 수치(예: 버튼 높이 56 = h-14)를 그대로 쓰면
  * 휴대폰에서는 앱과 같은 크기, 큰 키오스크 화면에서는 비례해서 커진다. 글자 크기도 같은 방식이다.
+ * 휴대폰보다 작은 창(짧은 변 390px 미만)에서는 한 화면에 들어가도록 조금 더 작아진다.
  */
 
 /* 넓은 가로 화면 (가로 키오스크·태블릿 가로·데스크톱): 두 칸 배치, 한 화면에 고정 */
@@ -21,9 +22,13 @@
 }
 /* 가로 화면 중 세로가 낮은 노트북 크기(1366x768 등): 한 화면에 들어가도록 일부 요소를 줄인다 */
 @custom-variant short (@media (min-width: 900px) and (min-aspect-ratio: 5/4) and (max-height: 860px));
+/* 가로로 놓인 화면 (넓지 않아도): 안내 창의 단계를 2칸으로 놓는다 */
+@custom-variant across (@media (orientation: landscape) and (min-width: 600px));
+/* 세로가 낮은 창: 안내 창의 자세한 설명·도움말을 숨기고 여백을 줄인다 */
+@custom-variant low (@media (max-height: 620px));
 
 @theme {
-  --spacing: clamp(0.25rem, 0.14rem + 0.45vmin, 0.4375rem);
+  --spacing: clamp(0.1875rem, 0.14rem + 0.45vmin, 0.4375rem);
 
   /* ── 색 (APP theme/colors.ts 의 의미 토큰) ── */
   --color-app: #ffffff;
@@ -58,25 +63,25 @@
    * 글자 크기 (APP theme/typography.ts). 휴대폰 크기 ~ 키오스크 크기 사이에서 화면에 맞춰 바뀐다.
    * 한글은 기본 자간이 넓어 보여 큰 글자일수록 자간을 조금 좁힌다.
    */
-  --text-display: clamp(1.625rem, 0.9rem + 3.2vmin, 3.75rem);
+  --text-display: clamp(1.25rem, 0.9rem + 3.2vmin, 3.75rem);
   --text-display--line-height: 1.35;
   --text-display--letter-spacing: -0.025em;
-  --text-title: clamp(1.375rem, 0.8rem + 2.5vmin, 3rem);
+  --text-title: clamp(1.0625rem, 0.8rem + 2.5vmin, 3rem);
   --text-title--line-height: 1.36;
   --text-title--letter-spacing: -0.02em;
-  --text-heading: clamp(1.0625rem, 0.7rem + 1.6vmin, 2.125rem);
+  --text-heading: clamp(0.9375rem, 0.7rem + 1.6vmin, 2.125rem);
   --text-heading--line-height: 1.42;
   --text-heading--letter-spacing: -0.018em;
-  --text-body-lg: clamp(1rem, 0.72rem + 1.25vmin, 1.875rem);
+  --text-body-lg: clamp(0.875rem, 0.72rem + 1.25vmin, 1.875rem);
   --text-body-lg--line-height: 1.5;
   --text-body-lg--letter-spacing: -0.012em;
-  --text-body: clamp(0.875rem, 0.66rem + 0.95vmin, 1.5rem);
+  --text-body: clamp(0.8125rem, 0.66rem + 0.95vmin, 1.5rem);
   --text-body--line-height: 1.57;
   --text-body--letter-spacing: -0.007em;
-  --text-caption: clamp(0.75rem, 0.6rem + 0.7vmin, 1.25rem);
+  --text-caption: clamp(0.6875rem, 0.6rem + 0.7vmin, 1.25rem);
   --text-caption--line-height: 1.5;
   /* 큰 숫자 (운송장 번호, 남은 시간) */
-  --text-number: clamp(1.75rem, 0.9rem + 3.6vmin, 4rem);
+  --text-number: clamp(1.375rem, 0.9rem + 3.6vmin, 4rem);
   --text-number--line-height: 1.2;
   --text-number--letter-spacing: -0.02em;
 

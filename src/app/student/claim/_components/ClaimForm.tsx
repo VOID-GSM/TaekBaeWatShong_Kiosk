@@ -106,11 +106,11 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
       }));
 
   return (
-    <main className="wide:grid wide:grid-cols-[1fr_1.1fr] wide:grid-rows-[minmax(0,1fr)] wide:items-center wide:gap-10 wide:px-12 wide:pb-8 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pt-2 pb-6">
+    <main className="wide:grid wide:grid-cols-[1fr_1.1fr] wide:grid-rows-[minmax(0,1fr)] wide:items-center wide:gap-10 wide:px-12 wide:pb-8 low:gap-3 low:pb-3 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pt-2 pb-6">
       <section className="wide:min-w-0 flex shrink-0 flex-col gap-5">
         <div className="flex items-end gap-4">
-          <Mascot pose="sit" className="wide:w-36 w-24 shrink-0" />
-          <h2 className="text-display pb-2 font-bold">꺼낸 택배의 바코드를 찍어 주세요</h2>
+          <Mascot pose="sit" className="wide:w-36 low:hidden w-24 shrink-0" />
+          <h2 className="text-display low:pb-0 pb-2 font-bold">꺼낸 택배의 바코드를 찍어 주세요</h2>
         </div>
         {/* 세로가 낮은 화면에서는 카메라를 크게 쓰도록 단계 안내를 숨긴다 (카메라 안내 문구와 음성이 같은 내용을 알려 준다). */}
         <Card className="cramped:hidden flex flex-col gap-4">
@@ -127,7 +127,7 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
         </Card>
       </section>
 
-      <Card className="wide:h-full wide:min-w-0 flex min-h-0 flex-1 flex-col gap-4">
+      <Card className="wide:h-full wide:min-h-0 wide:min-w-0 low:gap-2 low:p-3 flex flex-1 flex-col gap-4">
         <InvoiceInput
           value={invoiceNumber}
           onChange={setInvoiceNumber}
@@ -137,6 +137,7 @@ export function ClaimForm({ claimerQrToken }: ClaimFormProps) {
         <Button
           size="xl"
           fullWidth
+          className="low:h-12"
           disabled={!isValidInvoice(invoiceNumber) || claim.isPending}
           onClick={() => claim.mutate({ invoiceNumber, claimerQrToken })}
         >

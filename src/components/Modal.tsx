@@ -11,7 +11,7 @@ type ModalProps = {
 /** 키오스크용 모달. 바깥을 눌러도 닫히지 않고, 버튼으로만 닫는다. 좁은 화면에서는 아래에서 올라온 시트 모양이다. */
 export function Modal({ children, labelledBy, className = '' }: ModalProps) {
   return (
-    <div className="bg-ink/45 wide:items-center wide:p-10 fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
+    <div className="bg-ink/45 wide:items-center wide:p-10 low:sm:p-3 fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
       <div
         role="dialog"
         aria-modal="true"

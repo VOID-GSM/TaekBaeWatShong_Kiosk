@@ -51,10 +51,10 @@ export function InvoiceInput({ value, onChange, onScan, scanEnabled }: InvoiceIn
       : '숫자를 눌러 운송장 번호를 입력해 주세요';
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className="low:gap-2 flex flex-1 flex-col gap-3">
       <output
         aria-live="polite"
-        className={`flex h-20 shrink-0 items-center rounded-md border bg-white px-5 tabular-nums ${
+        className={`low:h-12 flex h-20 shrink-0 items-center rounded-md border bg-white px-5 tabular-nums ${
           notInvoice
             ? 'border-danger text-body-lg text-danger border-2 font-semibold'
             : value
@@ -88,7 +88,7 @@ export function InvoiceInput({ value, onChange, onScan, scanEnabled }: InvoiceIn
       <button
         type="button"
         onClick={() => setMode(mode === 'barcode' ? 'keypad' : 'barcode')}
-        className="pressable bg-neutral-soft text-body text-ink-secondary flex h-14 shrink-0 items-center justify-center gap-2 rounded-md font-semibold"
+        className="pressable bg-neutral-soft text-body text-ink-secondary low:h-10 flex h-14 shrink-0 items-center justify-center gap-2 rounded-md font-semibold"
       >
         {mode === 'barcode' ? (
           '바코드가 안 읽히면 번호 직접 입력하기'

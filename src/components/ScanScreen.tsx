@@ -90,31 +90,36 @@ type ScanGuideProps = {
 function ScanGuide({ title, steps, tip, onClose }: ScanGuideProps) {
   const titleId = useId();
   return (
-    // 넓은 가로 화면은 세로가 낮아서 단계를 2칸으로 놓아 한 화면에 들어가게 한다.
-    <Modal labelledBy={titleId} className="wide:max-w-240 short:gap-4 short:sm:p-8">
+    // 가로 화면은 세로가 낮아서 단계를 2칸으로 놓고, 세로가 더 낮으면 자세한 설명·도움말을 숨겨 한 화면에 들어가게 한다.
+    <Modal
+      labelledBy={titleId}
+      className="across:max-w-240 short:gap-4 short:sm:p-8 low:gap-3 low:pt-5 low:pb-4 low:sm:p-6"
+    >
       <h2 id={titleId} className="text-title font-bold">
         {title}
       </h2>
-      <ol className="wide:grid wide:grid-cols-2 wide:gap-x-8 wide:gap-y-6 short:gap-y-4 flex w-full flex-col gap-5 text-left">
+      <ol className="across:grid across:grid-cols-2 across:gap-x-8 across:gap-y-6 short:gap-y-4 low:gap-y-3 low:gap-x-5 flex w-full flex-col gap-5 text-left">
         {steps.map((step, index) => (
           <li key={step.title} className="flex items-start gap-4">
-            <span className="bg-brand-soft text-brand-text text-body flex size-10 shrink-0 items-center justify-center rounded-full font-bold">
+            <span className="bg-brand-soft text-brand-text text-body low:size-8 flex size-10 shrink-0 items-center justify-center rounded-full font-bold">
               {index + 1}
             </span>
-            <span className="flex min-w-0 flex-col gap-0.5 pt-1">
+            <span className="low:pt-0.5 flex min-w-0 flex-col gap-0.5 pt-1">
               <span className="text-body-lg font-semibold">{step.title}</span>
-              {step.detail && <span className="text-body text-ink-secondary">{step.detail}</span>}
+              {step.detail && (
+                <span className="text-body text-ink-secondary low:hidden">{step.detail}</span>
+              )}
             </span>
           </li>
         ))}
       </ol>
       {tip && (
-        <p className="bg-brand-soft text-brand-text-strong text-body flex w-full items-start gap-2 rounded-lg px-4 py-3 text-left">
+        <p className="bg-brand-soft text-brand-text-strong text-body low:hidden flex w-full items-start gap-2 rounded-lg px-4 py-3 text-left">
           <Icon name="info" className="mt-0.5 size-5 shrink-0" />
           {tip}
         </p>
       )}
-      <Button variant="brand" size="xl" fullWidth onClick={onClose}>
+      <Button variant="brand" size="xl" fullWidth className="low:h-14" onClick={onClose}>
         닫고 QR 찍기
       </Button>
     </Modal>
