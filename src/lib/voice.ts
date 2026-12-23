@@ -4,10 +4,7 @@ import voiceLines from './voice-lines.json';
 /**
  * 키오스크 음성 안내 대본 (voice-lines.json). 화면의 "왔숑" 말투에 맞춰 짧게 끊었다.
  * public/sounds/kiosk_<이름>.mp3 가 있으면 그 파일을 틀고, 없으면 브라우저 음성 합성으로 이 문장을 읽는다.
- * mp3 는 scripts/generate-voices.mjs 가 이 대본으로 ElevenLabs 에서 만든다.
- *
- * QR 확인 뒤에는 이름을 넣은 인사("어서오세요, 000님. ...")를 키오스크 서버가 그때그때 만들어 틀고({@link playGreeting}),
- * 만들지 못했을 때만 이름 없는 qr_ok 를 튼다.
+ * mp3 는 ElevenLabs 로 이 대본을 읽어 만든다 (README 의 "음성 안내" 참고).
  */
 export const VOICE_LINES = voiceLines;
 
@@ -47,55 +44,8 @@ export function playVoice(line: VoiceLine) {
     const played = await playFile(lineSrc(line));
     if (id !== playId) return;
     if (played === 'missing') speak(VOICE_LINES[line]);
-    if (played === 'notAllowed') playOnFirstInput(() => playVoice(line), id);
+    if (played === 'notAllowed') playOnFirstInput(line, id);
   })();
-}
-
-/**
- * 수령 QR 을 확인한 사람의 이름을 넣은 인사를 튼다. 키오스크 서버가 QR 확인 때 만들기 시작한 음성을 받아 온다.
- * id 가 없거나(ElevenLabs 설정 없음) 받아 오지 못하면 이름 없는 qr_ok 안내를 튼다.
- */
-export function playGreeting(greetingId: string | null) {
-  if (!env.voiceEnabled || typeof window === 'undefined') return;
-  if (!greetingId) return playVoice('qr_ok');
-  stopVoice();
-  const id = playId;
-  lastPlayedAt = Date.now();
-
-  void (async () => {
-    const src = await fetchGreeting(greetingId, id);
-    if (id !== playId) {
-      if (src) URL.revokeObjectURL(src);
-      return;
-    }
-    if (!src) return playVoice('qr_ok');
-    const played = await playFile(src, { rememberMissing: false });
-    URL.revokeObjectURL(src);
-    if (id !== playId) return;
-    if (played === 'missing') playVoice('qr_ok');
-    if (played === 'notAllowed') playOnFirstInput(() => playGreeting(greetingId), id);
-  })();
-}
-
-/** 인사 음성을 받아 재생할 주소(blob URL)로 만든다. 받는 중에 다른 안내를 틀면 받기를 멈춘다. */
-async function fetchGreeting(greetingId: string, id: number): Promise<string | null> {
-  const controller = new AbortController();
-  stopCurrent = () => controller.abort();
-  try {
-    const response = await fetch('/api/kiosk/voice/greeting', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ greetingId }),
-      cache: 'no-store',
-      signal: controller.signal,
-    });
-    if (!response.ok) return null;
-    return URL.createObjectURL(await response.blob());
-  } catch {
-    return null;
-  } finally {
-    if (id === playId) stopCurrent = null;
-  }
 }
 
 /**
@@ -103,23 +53,20 @@ async function fetchGreeting(greetingId: string, id: number): Promise<string | n
  * 막혔으면 처음 화면을 누르거나 스캐너 입력이 들어올 때 다시 튼다. 그 사이 다른 안내를 틀었으면 건너뛴다.
  * 키오스크 Chrome 을 --autoplay-policy=no-user-gesture-required 로 띄우면 막히지 않는다.
  */
-function playOnFirstInput(replay: () => void, id: number) {
+function playOnFirstInput(line: VoiceLine, id: number) {
   // 터치는 손을 뗄 때(pointerup) 소리를 틀 수 있게 된다.
   const events = ['pointerup', 'keydown'] as const;
   const retry = () => {
     events.forEach((event) => window.removeEventListener(event, retry, true));
-    if (id === playId) replay();
+    if (id === playId) playVoice(line);
   };
   events.forEach((event) => window.addEventListener(event, retry, { capture: true }));
 }
 
 type PlayResult = 'ended' | 'missing' | 'stopped' | 'notAllowed';
 
-/**
- * mp3 를 끝까지 튼다. 파일이 없으면 'missing', 자동 재생이 막히면 'notAllowed', 중간에 멈추면 'stopped'.
- * rememberMissing 이 true 면 없는 파일을 기억해 다음부터 요청하지 않는다 (한 번 쓰고 버리는 blob URL 은 false).
- */
-function playFile(src: string, { rememberMissing = true } = {}): Promise<PlayResult> {
+/** mp3 를 끝까지 튼다. 파일이 없으면 'missing', 자동 재생이 막히면 'notAllowed', 중간에 멈추면 'stopped'. */
+function playFile(src: string): Promise<PlayResult> {
   if (missingFiles.has(src)) return Promise.resolve('missing');
 
   return new Promise((resolve) => {
@@ -131,7 +78,7 @@ function playFile(src: string, { rememberMissing = true } = {}): Promise<PlayRes
     };
     audio.onended = () => finish('ended');
     audio.onerror = () => {
-      if (rememberMissing) missingFiles.add(src);
+      missingFiles.add(src);
       finish('missing');
     };
     stopCurrent = () => {
