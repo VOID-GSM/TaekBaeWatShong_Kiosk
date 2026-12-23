@@ -51,7 +51,9 @@ for (const name of targets) {
   );
   if (!response.ok) {
     console.error(`${name}: 실패 (${response.status}) ${await response.text()}`);
-    process.exit(1);
+    // process.exit 를 바로 부르면 Windows 에서 열린 연결을 닫다가 Node 가 비정상 종료한다.
+    process.exitCode = 1;
+    break;
   }
   const file = join(outDir, `kiosk_${name}.mp3`);
   await writeFile(file, Buffer.from(await response.arrayBuffer()));
