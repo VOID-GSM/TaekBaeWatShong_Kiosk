@@ -27,7 +27,7 @@ const eslintConfig = defineConfig([
       '@typescript-eslint/no-explicit-any': 'warn',
     },
   },
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'public/face-detection/**']),
   // prettier 와 충돌하는 포맷 규칙 비활성화 — 항상 마지막에 둔다.
   prettier,
 ]);
