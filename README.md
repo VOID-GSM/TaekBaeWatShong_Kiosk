@@ -234,18 +234,22 @@ pnpm dev                     # http://localhost:3000
 - 브라우저가 보낸 문장을 읽어 주는 API 는 두지 않습니다. 누구나 ElevenLabs 사용량을 쓸 수 있게 되기 때문입니다.
 - 같은 이름은 서버 메모리에 100명까지 기억해 두고 다시 요청하지 않습니다. 서버를 다시 켜면 지워집니다.
 - ElevenLabs 키가 없거나, 8초 안에 만들지 못하거나, 실패하면 이름 없는 `qr_ok` 를 틉니다.
+- 지금은 무료 요금제라 위 목소리를 API 로 쓸 수 없어서 `ELEVENLABS_API_KEY` 를 비워 두고, 항상 이름 없는 `qr_ok` 를 틉니다. 유료 요금제로 바꾸면 키만 넣으면 이름을 넣은 인사가 켜집니다.
 - **학생 이름이 ElevenLabs 로 전송됩니다.** 다른 개인정보(학번, 이메일 등)는 보내지 않습니다.
 
 ### 고정 안내 음성 만들기
 
-`public/sounds/kiosk_<이름>.mp3` 는 `pnpm voices` 로 만듭니다. `.env.local` 의 `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL_ID` 를 써서, 실시간 인사와 같은 목소리로 만듭니다.
+지금 `public/sounds/kiosk_<이름>.mp3` 는 ElevenLabs 웹의 텍스트 음성 변환 화면에서 **Anna Kim - Tender, Calm and Clear** 목소리(voice ID `uyVNoMrnUku1dZyVEXwD`)로 만들어 내려받은 파일입니다.
+이 목소리는 Voice Library 목소리라서 무료 요금제에서는 API 로 쓸 수 없고(402 `paid_plan_required`), 웹 화면에서만 만들 수 있습니다.
 
-```bash
-pnpm voices                 # 전부 다시 만들기
-pnpm voices qr_ok already   # 대본을 고친 것만 다시 만들기
-```
+- 대본을 고치면 `src/lib/voice-lines.json` 을 고치고, 같은 목소리로 웹에서 다시 만들어 같은 파일 이름으로 바꿔 넣습니다.
+- 유료 요금제이거나 API 로 쓸 수 있는 목소리라면 `pnpm voices` 로 한 번에 만들 수 있습니다. `.env.local` 의 `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL_ID` 를 써서, 실시간 인사와 같은 목소리로 만듭니다.
 
-- 대본을 고치면 `src/lib/voice-lines.json` 을 고친 뒤 그 이름만 다시 만들어 커밋합니다.
+  ```bash
+  pnpm voices                 # 전부 다시 만들기
+  pnpm voices qr_ok already   # 대본을 고친 것만 다시 만들기
+  ```
+
 - 목소리나 모델을 바꾸면 전부 다시 만들어야 실시간 인사와 목소리가 같아집니다.
 - mp3 가 없으면 브라우저 음성 합성(한국어 음성)으로 대본을 읽습니다. 한국어 음성이 없는 브라우저에서는 읽지 않습니다.
 
