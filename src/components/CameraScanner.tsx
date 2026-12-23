@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { notifyScanActivity } from '@/hooks/useIdleTimer';
+import { reserveCamera } from '@/lib/cameraLock';
 import { prepareCodeReader, readQr } from '@/lib/codeReader';
 import { openCamera } from '@/lib/openCamera';
 
@@ -96,9 +97,7 @@ export function CameraScanner({
      * 늦게 끝난 앞의 실행이 같은 <video> 를 비워(srcObject = null) 화면이 검게 남는다.
      * 그래서 앞의 카메라가 완전히 닫힌 뒤에 열고, 취소된 실행은 <video> 를 건드리지 않는다.
      */
-    const previous = cameraReleased;
-    let release!: () => void;
-    cameraReleased = new Promise((resolve) => (release = resolve));
+    const { previous, release } = reserveCamera();
 
     let stream: MediaStream | null = null;
     let settled = false;
@@ -199,9 +198,6 @@ export function CameraScanner({
     </section>
   );
 }
-
-/** 앞의 CameraScanner 가 카메라를 다 닫으면 풀리는 약속. 다음 CameraScanner 는 이걸 기다렸다가 연다. */
-let cameraReleased: Promise<void> = Promise.resolve();
 
 /** 이 스트림을 닫는다. <video> 는 이 스트림을 보여 주고 있을 때만 비운다. */
 function stopStream(stream: MediaStream | null, video: HTMLVideoElement) {
