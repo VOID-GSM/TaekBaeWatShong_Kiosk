@@ -32,17 +32,17 @@
    수령 QR 인식 /student/scan
      │
      ▼
-   택배 회수 /student/claim   (QR 1번에 택배 1개)
+   택배 회수 /student/claim   (QR 1번으로 세션이 이어지는 동안 여러 개)
      │
      ▼
    완료 후 메인으로
 ```
 
-| 경로             | 화면         | 하는 일                                                                  |
-| ---------------- | ------------ | ------------------------------------------------------------------------ |
-| `/`              | 메인         | 회수 버튼                                                                |
-| `/student/scan`  | 수령 QR 인식 | 앱의 수령 QR 값을 기억 (서버 확인은 다음 화면에서)                       |
-| `/student/claim` | 택배 회수    | 꺼낸 택배의 바코드 스캔 + 수령 QR → 바로 수령 처리. 다른 택배는 새 QR 로 |
+| 경로             | 화면         | 하는 일                                                                      |
+| ---------------- | ------------ | ---------------------------------------------------------------------------- |
+| `/`              | 메인         | 회수 버튼                                                                    |
+| `/student/scan`  | 수령 QR 인식 | 서버가 QR 을 확인해 사람 세션을 열고 이름을 알려 줌 (QR 은 이때 폐기)        |
+| `/student/claim` | 택배 회수    | 이름을 넣어 인사하고, 꺼낸 택배의 바코드 스캔 → 바로 수령 처리. 여러 개 가능 |
 
 공통 규칙
 
@@ -62,26 +62,27 @@
 
 ## 서버 API 연결
 
-| 키오스크 기능         | 서버 API                                                       | 브라우저가 부르는 경로         |
-| --------------------- | -------------------------------------------------------------- | ------------------------------ |
-| 키오스크 로그인       | `POST /auth/email/admin/login`, `POST /auth/refresh`           | (Next.js 서버에서만)           |
-| 택배 회수 (수령 처리) | `PATCH /parcel/kiosk/scan` `{ invoiceNumber, claimerQrToken }` | `PATCH /api/kiosk/parcel-scan` |
+| 키오스크 기능      | 서버 API                                                    | 브라우저가 부르는 경로           |
+| ------------------ | ----------------------------------------------------------- | -------------------------------- |
+| 키오스크 로그인    | `POST /auth/email/admin/login`, `POST /auth/refresh`        | (Next.js 서버에서만)             |
+| 수령 QR 확인       | `POST /parcel/kiosk/claimer/scan` `{ qrToken }`             | `POST /api/kiosk/claimer-scan`   |
+| 바코드로 택배 회수 | `PATCH /parcel/kiosk/claim/scan` `{ invoiceNumber }` + 세션 | `PATCH /api/kiosk/claim-scan`    |
+| 세션 종료          | `DELETE /parcel/kiosk/session` + 세션                       | `DELETE /api/kiosk/session`      |
+| 이름 넣은 인사     | (ElevenLabs, Next.js 서버에서만)                            | `POST /api/kiosk/voice/greeting` |
 
-`PATCH /parcel/kiosk/scan` 은 서버가 택배 상태를 보고 결과를 `action` 으로 알려 줍니다. 키오스크는 항상 수령 QR 을 함께 보내므로 `CLAIMED` 만 성공으로 봅니다.
+- 수령 QR 확인이 성공하면 서버가 사람 세션 토큰(`sessionToken`)과 이름(`claimer.name`)을 줍니다. QR 은 이때 폐기됩니다.
+- 이후 요청은 세션 토큰을 `X-Kiosk-Session` 헤더에 담습니다. 세션은 마지막 요청 뒤 3분 동안 이어지므로, 택배가 여러 개여도 QR 을 다시 보여 주지 않습니다.
+- 메인으로 돌아오면 세션을 바로 닫습니다.
 
-| 상황              | `action`  | 키오스크 화면                      |
-| ----------------- | --------- | ---------------------------------- |
-| 보관 중 + 수령 QR | `CLAIMED` | 수령 완료, 새 QR 로 다른 택배 안내 |
+| 에러 | 뜻 (서버 설명)                                            | 키오스크 화면                         | 음성                         |
+| ---- | --------------------------------------------------------- | ------------------------------------- | ---------------------------- |
+| 400  | (QR 확인) 수령 QR 만료 / 이미 사용                        | "QR을 확인하지 못했어요" → 다시 찍기  | `qr_fail`                    |
+| 401  | (회수) 세션이 끝남                                        | "확인 시간이 지났어요" → QR 다시 인식 | `qr_fail`                    |
+| 403  | 주인이나 대리 수령인이 아님 (남의 택배는 상태와 관계없이) | "가져갈 수 없는 택배예요"             | `not_owner`                  |
+| 404  | 등록되지 않은 운송장                                      | 번호 다시 확인 안내                   | `not_found`                  |
+| 409  | 이미 수령함 / 도착 처리 전                                | 서버 메시지 그대로 안내               | 이미 수령한 경우만 `already` |
 
-| 에러 | 뜻 (서버 설명)                                  | 키오스크 화면                       |
-| ---- | ----------------------------------------------- | ----------------------------------- |
-| 400  | 수령 QR 만료 / 이미 사용                        | "QR 시간이 지났어요" → QR 다시 인식 |
-| 403  | 주인이나 대리 수령인이 아님                     | "가져갈 수 없는 택배예요"           |
-| 404  | 등록되지 않은 운송장                            | 번호·QR 다시 확인 안내              |
-| 409  | 이미 수령함 / 도착 처리 전인 택배를 수령하려 함 | 서버 메시지 그대로 안내             |
-
-> 학생의 수령 QR 은 5분 동안만 쓸 수 있고, 택배 1개를 수령하면 바로 폐기됩니다 (`POST /parcel/claim-qr`, 앱에서 발급).
-> 키오스크가 QR 로 학생을 조회하는 API 는 없어서, QR 은 수령 처리할 때 서버가 확인합니다.
+> 학생의 수령 QR 은 5분 동안만 쓸 수 있습니다 (`POST /parcel/claim-qr`, 앱에서 발급).
 
 처음에 제안한 API 는 [docs/server-api-requests.md](docs/server-api-requests.md) 에 기록으로 남겨 두었습니다. 실제 구현은 위 표와 Swagger 를 기준으로 합니다.
 
@@ -127,8 +128,9 @@
 ### 5단계. 서버 연동
 
 - [x] 키오스크 계정 로그인 / 토큰 자동 재발급 (Next.js 서버에서만)
-- [x] 택배 수령 처리 `PATCH /parcel/kiosk/scan` (claimerQrToken)
-- [x] 서버 에러(400 / 403 / 404 / 409)를 화면 안내 문구로 바꾸기
+- [x] 수령 QR 확인 `POST /parcel/kiosk/claimer/scan` → 사람 세션, 바코드 회수 `PATCH /parcel/kiosk/claim/scan`
+- [x] 서버 에러(400 / 401 / 403 / 404 / 409)를 화면 안내 문구로 바꾸기
+- [x] ElevenLabs 음성 안내 (이름을 넣은 인사는 실시간으로 만듦)
 - [ ] 키오스크 계정으로 개발 서버에서 실제 수령 확인
 
 ### 6단계. 마무리
@@ -145,10 +147,10 @@ src/
 ├── app/
 │   ├── page.tsx                      # 메인
 │   ├── student/scan, student/claim   # 수령 QR 인식, 택배 회수
-│   ├── api/kiosk/                    # 서버 프록시 (parcel-scan)
+│   ├── api/kiosk/                    # 서버 프록시 (claimer-scan, claim-scan, session), 인사 음성
 │   ├── fonts/                        # Pretendard (APP과 같은 폰트, SIL OFL)
 │   └── globals.css                   # 디자인 토큰 (색, 글자 크기, 둥글기, 그림자)
-├── server/                           # Next.js 서버 전용: 키오스크 로그인·토큰, 프록시
+├── server/                           # Next.js 서버 전용: 키오스크 로그인·토큰, 프록시, ElevenLabs
 ├── api/                              # 브라우저 쪽 API 호출
 ├── components/                       # 공통 UI (키패드, QR 화면, 모달 등)
 ├── stores/                           # Zustand 세션 스토어
@@ -182,17 +184,18 @@ Node.js 22.17 이상과 pnpm이 필요합니다.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # 키오스크 계정 입력
+cp .env.example .env.local   # 키오스크 계정, ElevenLabs 키 입력
 pnpm dev                     # http://localhost:3000
 ```
 
-| 명령어                              | 설명                                |
-| ----------------------------------- | ----------------------------------- |
-| `pnpm dev`                          | 개발 서버 실행                      |
-| `pnpm build` / `pnpm start`         | 프로덕션 빌드 / 실행                |
-| `pnpm lint` / `pnpm lint:fix`       | ESLint 검사 / 자동 수정             |
-| `pnpm format` / `pnpm format:check` | Prettier 정리 / 검사                |
-| `pnpm typecheck`                    | 라우트 타입 생성 후 TypeScript 검사 |
+| 명령어                              | 설명                                  |
+| ----------------------------------- | ------------------------------------- |
+| `pnpm dev`                          | 개발 서버 실행                        |
+| `pnpm build` / `pnpm start`         | 프로덕션 빌드 / 실행                  |
+| `pnpm lint` / `pnpm lint:fix`       | ESLint 검사 / 자동 수정               |
+| `pnpm format` / `pnpm format:check` | Prettier 정리 / 검사                  |
+| `pnpm typecheck`                    | 라우트 타입 생성 후 TypeScript 검사   |
+| `pnpm voices [이름...]`             | 고정 안내 음성을 ElevenLabs 로 만들기 |
 
 ### 환경 변수
 
@@ -202,34 +205,57 @@ pnpm dev                     # http://localhost:3000
 | `NEXT_PUBLIC_VOICE_ENABLED`        | 브라우저     | `false` 면 음성 안내를 끔 (기본 켬)                      |
 | `API_URL`                          | Next.js 서버 | 택배왔숑 서버 주소                                       |
 | `KIOSK_EMAIL` / `KIOSK_PASSWORD`   | Next.js 서버 | 키오스크 계정 (ADMIN + adminType KIOSK). 관리자에게 받음 |
+| `ELEVENLABS_API_KEY`               | Next.js 서버 | ElevenLabs API 키. 비우면 이름 넣은 인사를 만들지 않음   |
+| `ELEVENLABS_VOICE_ID`              | Next.js 서버 | 안내 목소리 ID                                           |
+| `ELEVENLABS_MODEL_ID`              | Next.js 서버 | 선택. 기본 `eleven_multilingual_v2`                      |
 
 `NEXT_PUBLIC_*` 값은 빌드할 때 코드에 들어가므로, 바꾸면 다시 빌드해야 합니다.
 
 ## 음성 안내
 
-화면이 바뀌거나 결과가 나오면 음성으로 안내합니다. 대본과 재생 코드는 `src/lib/voice.ts` 에 있습니다.
+화면이 바뀌거나 결과가 나오면 [ElevenLabs](https://elevenlabs.io) 로 만든 음성으로 안내합니다. 대본은 `src/lib/voice-lines.json`, 재생 코드는 `src/lib/voice.ts` 에 있습니다.
 
-| 이름         | 나오는 때                           | 대본                                                    |
-| ------------ | ----------------------------------- | ------------------------------------------------------- |
-| `welcome`    | 첫 화면                             | 택배 찾으러 왔숑? 화면의 택배 찾기 버튼을 눌러 주세요.  |
-| `qr_guide`   | QR 인식 화면                        | 앱에서 수령 QR을 띄워서 카메라에 보여 주세요.           |
-| `qr_ok`      | QR 을 읽고 택배 회수 화면으로 감    | 확인됐어요. 꺼낸 택배의 바코드를 스캐너에 대 주세요.    |
-| `qr_fail`    | 수령 QR 만료 (400)                  | QR을 확인하지 못했어요. 앱에서 QR을 새로 띄워 주세요.   |
-| `claim_done` | 수령 완료                           | 수령이 완료됐어요. 안녕히 가세요.                       |
-| `not_owner`  | 본인 택배 아님 (403)                | 본인이나 대리 수령인으로 지정된 택배만 찾을 수 있어요.  |
-| `not_found`  | 등록 안 된 운송장 (404)             | 등록되지 않은 택배예요. 학생생활안전부에 문의해 주세요. |
-| `already`    | 이미 수령한 택배 (409, "이미" 포함) | 이미 수령된 택배예요.                                   |
-| `timeout`    | 입력이 없어 메인으로 돌아감         | 시간이 지나서 처음 화면으로 돌아갈게요.                 |
+| 이름         | 나오는 때                                | 대본                                                      |
+| ------------ | ---------------------------------------- | --------------------------------------------------------- |
+| `welcome`    | 첫 화면                                  | 택배 찾으러 왔숑? 화면의 택배 찾기 버튼을 눌러 주세요.    |
+| `qr_guide`   | QR 인식 화면                             | 앱에서 수령 QR을 띄워서 카메라에 보여 주세요.             |
+| (인사)       | QR 인식 성공 (실시간 생성)               | 어서오세요, 000님. 택배의 바코드를 스캐너에 인식해주세요. |
+| `qr_ok`      | QR 인식 성공인데 인사를 못 만듦          | 어서오세요. 택배의 바코드를 스캐너에 인식해주세요.        |
+| `qr_fail`    | 수령 QR 만료·오류 (400), 세션 끝남 (401) | QR을 확인하지 못했어요. 앱에서 QR을 새로 띄워 주세요.     |
+| `claim_done` | 수령 완료                                | 수령이 완료됐어요. 안녕히 가세요.                         |
+| `not_owner`  | 본인 택배 아님 (403)                     | 본인이나 대리 수령인으로 지정된 택배만 찾을 수 있어요.    |
+| `not_found`  | 등록 안 된 운송장 (404)                  | 등록되지 않은 택배예요. 학생생활안전부에 문의해 주세요.   |
+| `already`    | 이미 수령한 택배 (409, "이미" 포함)      | 이미 수령된 택배예요.                                     |
+| `timeout`    | 입력이 없어 메인으로 돌아감              | 시간이 지나서 처음 화면으로 돌아갈게요.                   |
 
-- `public/sounds/kiosk_<이름>.mp3` 가 있으면 그 파일을 틀고, 없으면 브라우저 음성 합성(한국어 음성)으로 대본을 읽습니다. 한국어 음성이 없는 브라우저에서는 읽지 않습니다.
-- 수령을 마치거나 시간이 다 돼서 메인으로 돌아온 경우에는, 떠나는 사람에게 인사하지 않도록 1분 동안 첫 화면 인사를 건너뜁니다.
-- 음성 파일은 [edge-tts](https://github.com/rany2/edge-tts) 의 `ko-KR-SunHiNeural` 목소리(속도 +5%)로 만들었습니다. 대본을 고치면 같은 설정으로 다시 만들어 같은 이름으로 넣습니다.
+### 이름을 넣은 인사
+
+- 수령 QR 을 확인하면 Next.js 서버가 서버 응답의 이름으로 바로 ElevenLabs 에 음성을 요청하고(`src/server/greetings.ts`), 브라우저에는 꺼내 갈 id(`greetingId`)만 줍니다. 회수 화면에 들어가면 그 음성을 받아 틉니다.
+- 브라우저가 보낸 문장을 읽어 주는 API 는 두지 않습니다. 누구나 ElevenLabs 사용량을 쓸 수 있게 되기 때문입니다.
+- 같은 이름은 서버 메모리에 100명까지 기억해 두고 다시 요청하지 않습니다. 서버를 다시 켜면 지워집니다.
+- ElevenLabs 키가 없거나, 8초 안에 만들지 못하거나, 실패하면 이름 없는 `qr_ok` 를 틉니다.
+- 지금은 무료 요금제라 위 목소리를 API 로 쓸 수 없어서 `ELEVENLABS_API_KEY` 를 비워 두고, 항상 이름 없는 `qr_ok` 를 틉니다. 유료 요금제로 바꾸면 키만 넣으면 이름을 넣은 인사가 켜집니다.
+- **학생 이름이 ElevenLabs 로 전송됩니다.** 다른 개인정보(학번, 이메일 등)는 보내지 않습니다.
+
+### 고정 안내 음성 만들기
+
+지금 `public/sounds/kiosk_<이름>.mp3` 는 ElevenLabs 웹의 텍스트 음성 변환 화면에서 **Anna Kim - Tender, Calm and Clear** 목소리(voice ID `uyVNoMrnUku1dZyVEXwD`)로 만들어 내려받은 파일입니다.
+이 목소리는 Voice Library 목소리라서 무료 요금제에서는 API 로 쓸 수 없고(402 `paid_plan_required`), 웹 화면에서만 만들 수 있습니다.
+
+- 대본을 고치면 `src/lib/voice-lines.json` 을 고치고, 같은 목소리로 웹에서 다시 만들어 같은 파일 이름으로 바꿔 넣습니다.
+- 유료 요금제이거나 API 로 쓸 수 있는 목소리라면 `pnpm voices` 로 한 번에 만들 수 있습니다. `.env.local` 의 `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL_ID` 를 써서, 실시간 인사와 같은 목소리로 만듭니다.
 
   ```bash
-  pip install edge-tts
-  edge-tts --voice ko-KR-SunHiNeural --rate=+5% --text "이미 수령된 택배예요." --write-media public/sounds/kiosk_already.mp3
+  pnpm voices                 # 전부 다시 만들기
+  pnpm voices qr_ok already   # 대본을 고친 것만 다시 만들기
   ```
 
+- 목소리나 모델을 바꾸면 전부 다시 만들어야 실시간 인사와 목소리가 같아집니다.
+- mp3 가 없으면 브라우저 음성 합성(한국어 음성)으로 대본을 읽습니다. 한국어 음성이 없는 브라우저에서는 읽지 않습니다.
+
+### 그 밖의 규칙
+
+- 수령을 마치거나 시간이 다 돼서 메인으로 돌아온 경우에는, 떠나는 사람에게 인사하지 않도록 1분 동안 첫 화면 인사를 건너뜁니다.
 - Chrome 은 화면을 한 번도 누르지 않은 페이지의 소리를 막습니다. 키오스크 Chrome 은 `--autoplay-policy=no-user-gesture-required` 옵션을 붙여 실행해야 첫 화면 인사가 나옵니다.
 
 ## 인증 구조
@@ -242,8 +268,8 @@ pnpm dev                     # http://localhost:3000
               └─ 302·401 이면 refresh token 으로 재발급 (실패하면 다시 로그인) 후 한 번 재시도
 ```
 
-- 키오스크 계정 정보와 토큰은 브라우저에 전달되지 않습니다.
-- 브라우저가 부를 수 있는 서버 API 는 `/api/kiosk/parcel-scan` 하나뿐입니다.
+- 키오스크 계정 정보와 토큰, ElevenLabs 키는 브라우저에 전달되지 않습니다.
+- 브라우저가 부를 수 있는 경로는 위 [서버 API 연결](#서버-api-연결) 표의 `/api/kiosk/*` 뿐입니다. 사람 세션 토큰은 브라우저 메모리에만 두고 `X-Kiosk-Session` 헤더로 보냅니다.
 - `/api/kiosk/*` 는 이 사이트에 접속할 수 있는 누구나 부를 수 있으므로, 키오스크 기기에서 로컬로 실행하거나 학교 내부망에서만 접근하게 배포해야 합니다.
 
 | 파일                                     | 역할                                                      |
@@ -252,7 +278,9 @@ pnpm dev                     # http://localhost:3000
 | `src/server/proxy.ts`                    | 서버 응답을 그대로 브라우저에 전달, 설정·로그인 오류 처리 |
 | `src/api/client.ts`                      | 브라우저 쪽 `apiFetch` (`ApiError` 변환)                  |
 | `src/api/kiosk.ts`                       | 키오스크 API 함수                                         |
-| `src/stores/session.ts`                  | 현재 세션 (학생 수령 QR)                                  |
+| `src/stores/session.ts`                  | 현재 세션 (사람 세션 토큰, 이름, 인사 음성 id)            |
+| `src/server/elevenlabs.ts`               | ElevenLabs 음성 합성                                      |
+| `src/server/greetings.ts`                | 이름을 넣은 인사 음성 만들기·보관                         |
 | `src/components/RequireSession.tsx`      | 세션이 없으면 QR 인식 화면으로 보내는 가드                |
 | `src/components/KioskSessionWatcher.tsx` | 입력 없음 타이머, 경고 모달, 메인 복귀 시 세션 종료       |
 

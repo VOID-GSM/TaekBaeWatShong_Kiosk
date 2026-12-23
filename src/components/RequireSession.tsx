@@ -20,7 +20,7 @@ type RequireSessionProps<R extends SessionRole> = {
  *
  * @example
  * <RequireSession role="student" redirectTo="/student/scan">
- *   {(session) => <ClaimForm claimerQrToken={session.claimerQrToken} />}
+ *   {(session) => <ClaimForm session={session} />}
  * </RequireSession>
  */
 export function RequireSession<R extends SessionRole>({

@@ -1,10 +1,22 @@
-import { BackendAuthError, BackendConfigError, callBackend } from './backend';
+import {
+  BackendAuthError,
+  BackendConfigError,
+  type BackendRequest,
+  callBackend,
+  KIOSK_SESSION_HEADER,
+} from './backend';
+
+type ProxyOptions = BackendRequest & {
+  /** 성공 응답 본문(JSON)을 브라우저에 주기 전에 바꾼다. 없으면 그대로 준다. */
+  transform?: (data: unknown) => unknown;
+};
 
 /** route handler 에서 서버 응답을 상태 코드·본문 그대로 브라우저에 돌려준다. */
-export async function proxyToBackend(path: string, init: { method: string; body?: unknown }) {
+export async function proxyToBackend(path: string, { transform, ...init }: ProxyOptions) {
   try {
     const response = await callBackend(path, init);
-    const text = await response.text();
+    let text = await response.text();
+    if (transform && response.ok && text) text = JSON.stringify(transform(JSON.parse(text)));
     return new Response(text || null, {
       status: response.status,
       headers: {
@@ -30,3 +42,6 @@ export async function proxyToBackend(path: string, init: { method: string; body?
 }
 
 export const badRequest = (message: string) => Response.json({ message }, { status: 400 });
+
+/** 브라우저가 보낸 사람 세션 토큰. 서버와 같은 헤더 이름으로 받는다. */
+export const sessionTokenOf = (request: Request) => request.headers.get(KIOSK_SESSION_HEADER);
