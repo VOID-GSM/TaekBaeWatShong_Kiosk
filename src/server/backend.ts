@@ -68,20 +68,10 @@ async function getToken() {
 const isAuthFailure = (response: Response) =>
   response.status === 401 || (response.status >= 300 && response.status < 400);
 
-/** 수령 QR 확인으로 받은 사람 세션 토큰을 담는 헤더. 서버와 같은 이름을 쓴다. */
-export const KIOSK_SESSION_HEADER = 'X-Kiosk-Session';
-
-export type BackendRequest = {
-  method: string;
-  body?: unknown;
-  /** 사람 세션이 필요한 API 면 세션 토큰 */
-  sessionToken?: string | null;
-};
-
 /** 키오스크 토큰을 붙여 서버를 호출한다. 토큰이 만료됐으면 한 번 재발급해 다시 보낸다. */
 export async function callBackend(
   path: string,
-  { method, body, sessionToken }: BackendRequest,
+  { method, body }: { method: string; body?: unknown },
 ): Promise<Response> {
   const { apiUrl } = config();
   const send = async (token: string) =>
@@ -91,7 +81,6 @@ export async function callBackend(
         Authorization: `Bearer ${token}`,
         Accept: 'application/json',
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-        ...(sessionToken ? { [KIOSK_SESSION_HEADER]: sessionToken } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: 'no-store',
@@ -103,8 +92,6 @@ export async function callBackend(
   if (isAuthFailure(response)) {
     response = await send((await renewTokens()).token);
   }
-  // 새 토큰으로도 401 인데 사람 세션을 보냈다면, 키오스크 토큰이 아니라 세션이 만료된 것이다. 서버 응답을 그대로 넘긴다.
-  if (response.status === 401 && sessionToken) return response;
   if (isAuthFailure(response)) {
     return Response.json({ message: '키오스크 인증에 실패했습니다.' }, { status: 401 });
   }

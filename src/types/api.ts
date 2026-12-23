@@ -12,29 +12,20 @@ export type ErrorResponse = {
   message?: string;
 };
 
-// ── 수령 QR 확인 ── POST /parcel/kiosk/claimer/scan
+// ── 키오스크 바코드 스캔 ── PATCH /parcel/kiosk/scan
 
-export type KioskClaimerScanRequest = {
-  /** 앱의 수령 QR 값. 이 요청에서 폐기된다. */
-  qrToken: string;
-};
-
-export type KioskClaimerScanResponse = {
-  /** 이후 요청의 X-Kiosk-Session 헤더에 담는 사람 세션 토큰. 마지막 요청 뒤 3분 동안 유효하다. */
-  sessionToken: string;
-  expiresAt: string;
-  claimer: { userId: number; name: string };
-  /** 지금 가져갈 수 있는(도착한) 본인·대리 수령 택배 수 */
-  claimableCount: number;
-  /** 키오스크 Next.js 서버가 붙이는 값. 이름을 넣은 인사 음성 id. ElevenLabs 설정이 없으면 null */
-  greetingId: string | null;
-};
-
-// ── 바코드 회수 ── PATCH /parcel/kiosk/claim/scan (X-Kiosk-Session)
-
-export type KioskClaimScanRequest = {
+export type ParcelKioskScanRequest = {
   invoiceNumber: string;
+  /** 가져가는 사람의 수령 QR 토큰. 서버는 이것이 있으면 수령 처리한다. (키오스크는 회수만 하므로 항상 보낸다) */
+  claimerQrToken: string;
 };
+
+/**
+ * - ARRIVED: 도착 처리함
+ * - CLAIMER_REQUIRED: 이미 보관 중인 택배라 가져갈 사람의 QR 이 필요함 (아무것도 바뀌지 않음)
+ * - CLAIMED: 수령 처리함
+ */
+export type ParcelKioskScanAction = 'ARRIVED' | 'CLAIMER_REQUIRED' | 'CLAIMED';
 
 export type ParcelResponse = {
   id: number;
@@ -52,4 +43,9 @@ export type ParcelResponse = {
   unclaimedDays: number;
   isOverdue: boolean;
   createdAt: string;
+};
+
+export type ParcelKioskScanResponse = {
+  action: ParcelKioskScanAction;
+  parcel: ParcelResponse;
 };
