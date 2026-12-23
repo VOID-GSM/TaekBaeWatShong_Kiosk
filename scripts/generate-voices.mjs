@@ -1,12 +1,11 @@
 /**
- * 키오스크 고정 안내 음성(public/sounds/kiosk_<이름>.mp3)을 ElevenLabs 로 만든다.
- * 대본은 src/lib/voice-lines.json 에 있고, 이름을 넣는 인사는 키오스크 서버가 그때그때 만든다 (src/server/greetings.ts).
+ * 키오스크 안내 음성(public/sounds/kiosk_<이름>.mp3)을 ElevenLabs API 로 만든다. 대본은 src/lib/voice-lines.json 에 있다.
  *
  *   pnpm voices                 # 전부 다시 만들기
  *   pnpm voices qr_ok already   # 고친 대본만 다시 만들기
  *
  * .env.local 의 ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID, ELEVENLABS_MODEL_ID(선택)를 쓴다.
- * 키오스크 서버(src/server/elevenlabs.ts)와 같은 목소리·모델·형식으로 만들어야 인사와 안내의 목소리가 같다.
+ * 무료 요금제에서는 Voice Library 목소리를 API 로 쓸 수 없다 (402). 그때는 웹에서 만들어 내려받는다.
  */
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -19,7 +18,6 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const apiKey = process.env.ELEVENLABS_API_KEY;
 const voiceId = process.env.ELEVENLABS_VOICE_ID;
-// src/server/elevenlabs.ts 의 DEFAULT_MODEL_ID 와 같게 둔다.
 const modelId = process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2';
 if (!apiKey || !voiceId) {
   console.error('.env.local 에 ELEVENLABS_API_KEY 와 ELEVENLABS_VOICE_ID 를 넣어 주세요.');
