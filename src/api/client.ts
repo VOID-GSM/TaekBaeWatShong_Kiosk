@@ -3,10 +3,8 @@ import type { ErrorResponse } from '@/types/api';
 import { ApiError } from './error';
 
 type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PATCH';
   body?: unknown;
-  /** 수령 QR 확인으로 받은 사람 세션 토큰. X-Kiosk-Session 헤더로 보낸다. */
-  sessionToken?: string;
   signal?: AbortSignal;
 };
 
@@ -22,16 +20,13 @@ const FALLBACK_MESSAGE = '요청을 처리하지 못했습니다. 잠시 후 다
  * 실패하면 {@link ApiError} 를 던진다.
  */
 export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, sessionToken, signal } = options;
+  const { method = 'GET', body, signal } = options;
 
   let response: Response;
   try {
     response = await fetch(`/api/kiosk${path}`, {
       method,
-      headers: {
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-        ...(sessionToken ? { 'X-Kiosk-Session': sessionToken } : {}),
-      },
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: 'no-store',
       signal,
@@ -50,7 +45,5 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
       data?.message ?? DEFAULT_MESSAGES[response.status] ?? FALLBACK_MESSAGE,
     );
   }
-  // 세션 종료(204)처럼 본문이 없는 응답
-  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }

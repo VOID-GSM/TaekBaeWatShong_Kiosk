@@ -10,7 +10,7 @@ export default function StudentClaimPage() {
     <>
       <PageHeader title="택배 회수" />
       <RequireSession role="student" redirectTo="/student/scan">
-        {(session) => <ClaimForm key={session.sessionToken} session={session} />}
+        {({ claimerQrToken }) => <ClaimForm key={claimerQrToken} claimerQrToken={claimerQrToken} />}
       </RequireSession>
     </>
   );
